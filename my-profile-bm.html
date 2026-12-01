@@ -544,7 +544,7 @@
   <section class="panel" id="p-akses">
     <p class="hint" id="aksesHint"></p>
     <div class="card" id="aksesCard"></div>
-    <button class="btn ghost" id="btnAddRole" style="display:none"></button>
+    <button class="btn ghost" id="btnAddRole" style="display:none"></button><div id="roleDelWrap"></div>
     <button class="btn ghost" id="btnReset">Kembalikan ke bawaan</button>
     <div id="admCard"></div>
     <div id="permHistWrap" hidden><div class="sec">Riwayat perubahan izin</div><div class="card" id="permHist" style="padding:4px 18px"></div></div>
@@ -569,7 +569,7 @@
     <button class="tab-btn" data-tab="aktivitas" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Aktivitas</span></button>
     <button class="tab-btn" data-tab="akses" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Akses</span></button>
     <button class="tab-btn" data-tab="keamanan" role="tab"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>Keamanan</span></button>
-    <button class="tab-btn" data-tab="akun" role="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.5 7.5 0 000-3l2-1.5-2-3.4-2.4.8a7.5 7.5 0 00-2.6-1.5L14 2h-4l-.4 2.9a7.5 7.5 0 00-2.6 1.5l-2.4-.8-2 3.4 2 1.5a7.5 7.5 0 000 3l-2 1.5 2 3.4 2.4-.8a7.5 7.5 0 002.6 1.5L10 22h4l.4-2.9a7.5 7.5 0 002.6-1.5l2.4.8 2-3.4z"/></svg><span data-no-i18n>Settings</span></button>
+    <button class="tab-btn" data-tab="akun" role="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.5 7.5 0 000-3l2-1.5-2-3.4-2.4.8a7.5 7.5 0 00-2.6-1.5L14 2h-4l-.4 2.9a7.5 7.5 0 00-2.6 1.5l-2.4-.8-2 3.4 2 1.5a7.5 7.5 0 000 3l-2 1.5 2 3.4 2.4-.8a7.5 7.5 0 002.6 1.5L10 22h4l.4-2.9a7.5 7.5 0 002.6-1.5l2.4.8 2-3.4z"/></svg><span>Akun</span></button>
     <u class="lens"></u>
   </div>
 </div></div>
@@ -710,7 +710,6 @@
   <div class="field"><label>Email login</label><input id="admMail" type="email" autocomplete="off" inputmode="email" autocapitalize="off" placeholder="nama@gmail.com"></div>
   <div class="field" id="admPwWrap"><label>Password sementara</label><input id="admPw" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter"></div>
   <div class="field" id="admRoleWrap"><label>Role (izin)</label><div class="seg" id="admRole" style="margin-bottom:0;overflow-x:auto"></div></div>
-  <div class="toggle-row" style="margin:4px 0 16px"><div><p>Akses Developer</p><small>Menambah Alat Developer (Info Sistem). Cukup aktif atau nonaktif, tanpa masa berlaku.</small></div><button class="sw" id="admDev" aria-pressed="false"></button></div>
   <button class="btn" id="admSave">Simpan</button>
   <button class="btn ghost" id="admOwner" style="margin-top:10px">Jadikan Owner</button>
   <button class="btn danger" id="admOff" style="margin-top:10px">Nonaktifkan akun</button>
@@ -736,6 +735,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="/bm-app.js"></script>
 <script src="/bm-swipe-back.js"></script>
+<script src="/bm-exit-guard.js"></script>
 <script src="/bm-warung-pick.js"></script>
 <script src="/bm-session.js"></script>
 <script>
@@ -743,8 +743,8 @@ function bmMain(REAL){
   /* Halaman Profil: akun, role, izin, pengumuman, dan log dibaca/ditulis ke Supabase lewat sesi login Dashboard. */
 
   var ROLE_RE = /^admin([1-9][0-9]?)$/;
-  function validRole(r){ return r === 'owner' || ROLE_RE.test(String(r || '')); }
-  function RL(r){ var m = ROLE_RE.exec(String(r || '')); return r === 'owner' ? 'Owner' : (m ? 'Admin ' + m[1] : String(r || '')); }
+  function validRole(r){ return r === 'owner' || r === 'dev' || ROLE_RE.test(String(r || '')); }
+  function RL(r){ var m = ROLE_RE.exec(String(r || '')); return r === 'owner' ? 'Owner' : r === 'dev' ? 'Dev' : (m ? 'Admin ' + m[1] : String(r || '')); }
   var ROLE_LABEL = { owner: 'Owner', admin1: 'Admin 1', admin2: 'Admin 2' };   /* dipertahankan untuk kompatibilitas; gunakan RL() */
   var FEATURES = [
     { k: 'tulis',    t: 'Tambah & ubah data',         s: 'Input di semua editor' },
@@ -756,7 +756,8 @@ function bmMain(REAL){
   var DEFAULTS = {
     owner:  { tulis:1, hapus:1, pulih:1, ekspor:1, role:1 },
     admin1: { tulis:1, hapus:1, pulih:0, ekspor:1, role:0 },
-    admin2: { tulis:1, hapus:0, pulih:0, ekspor:0, role:0 }
+    admin2: { tulis:1, hapus:0, pulih:0, ekspor:0, role:0 },
+    dev:    { tulis:1, hapus:1, pulih:1, ekspor:1, role:0 }
   };
   function defOf(r){ return DEFAULTS[r] || DEFAULTS.admin2; }   /* Admin 3 dan seterusnya mulai dari izin paling sempit */
   var SHORTCUTS = [
@@ -788,13 +789,13 @@ function bmMain(REAL){
   function acct(id){ for (var i = 0; i < S.admins.length; i++) if (S.admins[i].id === id) return S.admins[i]; return null; }
   function me(){ var a = acct(S.me); return a && a.active ? a : null; }
   function getRole(){ var a = me(); return a ? a.role : 'admin2'; /* gagal baca → akses paling sempit */ }
-  function isDev(){ var a = me(); return !!(a && a.dev); }
+  function isDev(){ var a = me(); return !!(a && (a.dev || a.role === 'dev')); }
   function can(k){
     if (!k || k === 'ann') return true;                 // melihat data & pengumuman terbuka untuk semua Owner/Admin
     if (k === 'role') return getRole() === 'owner';
     var p = S.perms[getRole()]; return !!(p && p[k]);
   }
-  function roleLabel(a){ return a.dev && a.role !== 'owner' ? 'Admin + Dev' : RL(a.role) + (a.dev ? ' + Dev' : ''); }   // izin Admin + Dev mengikuti Admin 1
+  function roleLabel(a){ return a.role === 'dev' ? 'Dev' : a.dev && a.role !== 'owner' ? 'Admin + Dev' : RL(a.role) + (a.dev ? ' + Dev' : ''); }   // izin Admin + Dev mengikuti Admin 1
   function groupOf(a){ return a.role === 'owner' ? 'Owner' : 'Admin'; }
   function nameOfId(id){ var a = acct(id); return a ? a.name : 'Admin'; }
   function allLogs(){ return S.extraLogs; }
@@ -904,7 +905,7 @@ function bmMain(REAL){
       } catch (e) {}
     }
     if (!S.media[em] && keepMe) S.media[em] = keepMe;
-    var admins =q[0].data.map(function(r){ var m = String(r.email).toLowerCase(); return { id: m, mail: m, name: r.display_name || m.split('@')[0], role: validRole(r.role) ? r.role : 'admin2', dev: !!r.is_dev, active: r.active !== false, bio: r.bio || '', accent: /^#[0-9a-fA-F]{6}$/.test(r.accent || '') ? r.accent : '', avatar: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(r.avatar || '') ? r.avatar : '' }; });
+    var admins =q[0].data.map(function(r){ var m = String(r.email).toLowerCase(); return { id: m, mail: m, name: r.display_name || m.split('@')[0], role: validRole(r.role) ? r.role : 'admin2', dev: !!r.is_dev || r.role === 'dev', active: r.active !== false, bio: r.bio || '', accent: /^#[0-9a-fA-F]{6}$/.test(r.accent || '') ? r.accent : '', avatar: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(r.avatar || '') ? r.avatar : '' }; });
     var known = admins.some(function(a){ return a.id === em; });
     if (!known) admins.push({ id: em, mail: em, name: em.split('@')[0], role: 'admin2', dev: false, active: true });
     var roleSet = { admin1: 1, admin2: 1 };
@@ -912,9 +913,9 @@ function bmMain(REAL){
     admins.forEach(function(a){ if (ROLE_RE.test(a.role)) roleSet[a.role] = 1; });
     var roles = Object.keys(roleSet).sort(function(a, b){ return parseInt(a.slice(5), 10) - parseInt(b.slice(5), 10); });
     var perms = {}; roles.forEach(function(r){ perms[r] = clone(defOf(r)); });
-    perms.owner = clone(DEFAULTS.owner);
+    perms.owner = clone(DEFAULTS.owner); perms.dev = clone(DEFAULTS.dev);
     q[1].data.forEach(function(r){ if (perms[r.role] && r.feature in perms[r.role]) perms[r.role][r.feature] = r.allowed ? 1 : 0; });
-    perms.owner = clone(DEFAULTS.owner);
+    perms.owner = clone(DEFAULTS.owner); perms.dev.role = 0;
     var EXPS = [1, 3, 7, 14, 30];
     var ann = q[2].data.map(function(r){
       var exp = 0, ex = r.expires_at ? Date.parse(r.expires_at) : null;
@@ -946,7 +947,7 @@ function bmMain(REAL){
     try { var cr = await c.rpc('announcement_seen_counts'); if (cr && !cr.error && Array.isArray(cr.data)) cr.data.forEach(function(x){ annSeen[String(x.announcement_id)] = x.seen; }); } catch (e) {}
     /* data tambahan: gagal membaca tidak boleh mengganggu halaman */
     var selfA = admins.filter(function(a){ return a.id === em; })[0];
-    var ownerNow = !!(selfA && selfA.role === 'owner'), devNow = !!(selfA && selfA.dev);
+    var ownerNow = !!(selfA && selfA.role === 'owner'), devNow = !!(selfA && (selfA.dev || selfA.role === 'dev'));
     S.permHist = []; S.week = []; S.settings = {};
     try { if (ownerNow) { var ph = await c.from('perm_history').select('*').order('id', { ascending: false }).limit(30); if (!ph.error) S.permHist = ph.data || []; } } catch (e) {}
     try { if (ownerNow) { var wk = await c.rpc('weekly_summary', { p_days: 7 }); if (!wk.error && Array.isArray(wk.data)) S.week = wk.data; } } catch (e) {}
@@ -1236,12 +1237,14 @@ function bmMain(REAL){
   function renderAkses(){
     var a = me(), r = getRole(), isOwner = r === 'owner';
     $('aksesHint').textContent = isOwner
-      ? 'Semua Owner dan Admin bisa melihat semua data. Izin di bawah hanya membatasi siapa yang boleh mengubah, menghapus, dan mengelola. Admin + Dev memakai izin kolom Admin 1, ditambah Info Sistem. Hak Owner selalu penuh. Perubahan langsung berlaku.'
+      ? 'Semua Owner dan Admin bisa melihat semua data. Izin di bawah hanya membatasi siapa yang boleh mengubah, menghapus, dan mengelola. Dev adalah role sendiri: boleh semua kecuali Kelola Admin, ditambah Alat Developer. Hak Owner selalu penuh. Perubahan langsung berlaku.'
       : 'Anda bisa melihat semua data. Ini yang boleh Anda lakukan sebagai ' + (a ? roleLabel(a) : 'Admin') + '. Hanya Owner yang bisa mengubahnya.';
     $('btnReset').style.display = isOwner ? 'block' : 'none';
     var nxt = S.roles.length ? parseInt(S.roles[S.roles.length - 1].slice(5), 10) + 1 : 1;
     $('btnAddRole').style.display = isOwner && nxt <= 9 ? 'block' : 'none';
     $('btnAddRole').textContent = 'Tambah role Admin ' + nxt;
+    var emptyR = S.roles.filter(function(x){ return parseInt(x.slice(5), 10) > 2 && !S.admins.some(function(m){ return m.role === x; }); });
+    $('roleDelWrap').innerHTML = isOwner ? emptyR.map(function(x){ return '<button class="btn ghost" data-delrole="' + x + '" style="margin-top:8px">Hapus role ' + RL(x) + ' (belum dipakai)</button>'; }).join('') : '';
     if (isOwner) {
       var cols = ['owner'].concat(S.roles);
       var h = '<div class="mx" style="grid-template-columns:1fr repeat(' + cols.length + ',46px)"><div class="h l">Fitur</div>' + cols.map(function(c){ return '<div class="h">' + RL(c).replace(' ', '&nbsp;') + '</div>'; }).join('');
@@ -1257,7 +1260,7 @@ function bmMain(REAL){
         var tag = m.dev ? ' <span class="devtag">DEV</span>' : '';
         return '<button class="team' + (m.active ? '' : ' off') + '" data-id="' + esc(m.id) + '" style="width:100%;text-align:left">' + miniHtml(m) + '<div style="min-width:0"><p>' + uu(m.name) + tag + '</p><small style="word-break:break-all">' + uu(m.mail) + '</small></div><span class="tag ' + (m.active ? 'y' : 'n') + '" style="margin-left:auto">' + (m.active ? esc(roleLabel(m)) : 'Nonaktif') + '</span></button>';
       }).join('') + '</div><button class="btn ghost" id="admAdd">Tambah admin</button>' +
-      '<p class="hint" style="margin-top:12px">Ketuk akun untuk mengubah role, akses Developer, atau menonaktifkannya. Peran Owner bisa diserahkan ke akun lain lewat tombol "Jadikan Owner". Selalu ada minimal satu Owner aktif.</p>';
+      '<p class="hint" style="margin-top:12px">Ketuk akun untuk mengubah role (Admin 1, Admin 2, dan seterusnya, atau Dev) atau menonaktifkannya. Peran Owner bisa diserahkan ke akun lain lewat tombol "Jadikan Owner". Selalu ada minimal satu Owner aktif.</p>';
     } else {
       $('aksesCard').innerHTML = FEATURES.map(function(f){
         var on = can(f.k);
@@ -1748,9 +1751,17 @@ function bmMain(REAL){
     var r = 'admin' + n, rows = Object.keys(DEFAULTS.admin2).map(function(k){ return { role: r, feature: k, allowed: !!DEFAULTS.admin2[k] }; });
     return srv(function(){ return REAL.c.from('role_permissions').insert(rows).select(); }, RL(r) + ' ditambahkan', ['sys', 'Menambahkan role ' + RL(r)]);
   });
+  $('roleDelWrap').addEventListener('click', function(e){
+    var b = e.target.closest('[data-delrole]'); if (!b || getRole() !== 'owner') return;
+    var r = b.getAttribute('data-delrole');
+    if (S.admins.some(function(m){ return m.role === r; })) return toast('Role masih dipakai akun');
+    confirmBox('Hapus role ' + RL(r) + '?', 'Role ini belum dipakai akun mana pun. Pengaturan izinnya dihapus.', function(){
+      srv(function(){ return REAL.c.from('role_permissions').delete().eq('role', r).select(); }, RL(r) + ' dihapus', ['del', 'Menghapus role ' + RL(r)]);
+    });
+  });
   $('btnReset').addEventListener('click', function(){
     if (getRole() !== 'owner') return;
-    confirmBox('Kembalikan ke bawaan?', 'Hak akses semua role Admin dan Admin + Dev kembali ke pengaturan awal.', function(){
+    confirmBox('Kembalikan ke bawaan?', 'Hak akses semua role Admin kembali ke pengaturan awal.', function(){
       {
         var rows = []; S.roles.forEach(function(r){ Object.keys(defOf(r)).forEach(function(k){ rows.push({ role: r, feature: k, allowed: !!defOf(r)[k] }); }); });
         return srv(function(){ return REAL.c.from('role_permissions').upsert(rows, { onConflict: 'role,feature' }); }, 'Hak akses dikembalikan', ['sys', 'Mengembalikan hak akses ke bawaan']);
@@ -2116,7 +2127,7 @@ function bmMain(REAL){
   });
 
   /* ================= KELOLA ADMIN (khusus Owner) ================= */
-  var admEdit = null, admRole = 'admin1', admDev = false;
+  var admEdit = null, admRole = 'admin1';
   function ownersCount(){ return S.admins.filter(function(a){ return a.role === 'owner' && a.active; }).length; }
   function renderAdmSheet(){
     var a = admEdit ? acct(admEdit) : null, isOwnerRow = !!(a && a.role === 'owner');
@@ -2126,9 +2137,8 @@ function bmMain(REAL){
     $('admMail').value = a ? a.mail : ($('admMail').value || ''); $('admMail').readOnly = !!a;
     $('admRoleWrap').style.display = isOwnerRow ? 'none' : 'block';
     $('admPwWrap').style.display = !a ? 'block' : 'none';
-    $('admRole').innerHTML = S.roles.map(function(r){ return '<button data-r="' + r + '" style="white-space:nowrap">' + RL(r) + '</button>'; }).join('');
+    $('admRole').innerHTML = S.roles.concat(['dev']).map(function(r){ return '<button data-r="' + r + '" style="white-space:nowrap">' + RL(r) + '</button>'; }).join('');
     markOn('#admRole button', function(b){ return b.getAttribute('data-r') === admRole; });
-    $('admDev').classList.toggle('on', admDev); $('admDev').setAttribute('aria-pressed', admDev);
     $('admOwner').style.display = a && !isOwnerRow && a.active ? 'block' : 'none';
     $('admOff').style.display = a && !isOwnerRow ? 'block' : 'none';
     $('admDel').style.display = a && !isOwnerRow && a.id !== S.me ? 'block' : 'none';
@@ -2139,7 +2149,7 @@ function bmMain(REAL){
     admEdit = id || null;
     var a = id ? acct(id) : null;
     if (id && !a) return;
-    admRole = a ? (a.role === 'owner' ? 'owner' : a.role) : 'admin1'; admDev = a ? a.dev : false;
+    admRole = a ? a.role : 'admin1';
     if (!a) { $('admName').value = ''; $('admMail').value = ''; }
     renderAdmSheet(); $('ovAdm').classList.add('on');
   }
@@ -2148,7 +2158,6 @@ function bmMain(REAL){
     var r = e.target.closest('.team[data-id]'); if (r) openAdm(r.getAttribute('data-id'));
   });
   $('admRole').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; admRole = b.getAttribute('data-r'); renderAdmSheet(); });
-  $('admDev').addEventListener('click', function(){ admDev = !admDev; renderAdmSheet(); });
   $('admCancel').addEventListener('click', function(){ $('admPw').value = ''; $('ovAdm').classList.remove('on'); });
   $('ovAdm').addEventListener('click', function(e){ if (e.target === $('ovAdm')) { $('admPw').value = ''; $('ovAdm').classList.remove('on'); } });
   $('admSave').addEventListener('click', function(){
@@ -2162,10 +2171,11 @@ function bmMain(REAL){
         if (S.admins.some(function(x){ return x.mail === mail2; })) return toast('Email itu sudah terdaftar');
         if (pw.length < 8) return toast('Password sementara minimal 8 karakter');
         $('ovAdm').classList.remove('on'); $('admPw').value = '';
-        return srv(function(){ return fnCall({ action: 'create', email: mail2, name: name, role: ROLE_RE.test(admRole) ? admRole : 'admin1', is_dev: admDev, password: pw }); }, 'Admin ditambahkan. Beri tahu email dan password sementaranya.', ['add', 'Menambahkan admin ' + name]);
+        var wantDev = admRole === 'dev';
+        return srv(function(){ return fnCall({ action: 'create', email: mail2, name: name, role: ROLE_RE.test(admRole) ? admRole : 'admin1', is_dev: wantDev, password: pw }).then(function(r){ if (!wantDev) return r; return REAL.c.from('admin_roles').update({ role: 'dev', is_dev: true, updated_at: new Date().toISOString() }).eq('email', mail2).select(); }); }, 'Admin ditambahkan. Beri tahu email dan password sementaranya.', ['add', 'Menambahkan admin ' + name]);
       }
-      var upd = { display_name: name, is_dev: admDev, updated_at: new Date().toISOString() };
-      if (a.role !== 'owner') upd.role = ROLE_RE.test(admRole) ? admRole : 'admin1';
+      var upd = { display_name: name, is_dev: admRole === 'dev', updated_at: new Date().toISOString() };
+      if (a.role !== 'owner') upd.role = admRole === 'dev' || ROLE_RE.test(admRole) ? admRole : 'admin1';
       $('ovAdm').classList.remove('on');
       return srv(function(){ return REAL.c.from('admin_roles').update(upd).eq('email', a.mail).select(); }, 'Akun diperbarui', ['sys', 'Mengubah akun ' + name]);
     }
@@ -2215,7 +2225,7 @@ function bmMain(REAL){
   });
   /* ================= MAHKOTA, KOMPRESI MEDIA, VIEWER KACA, PROFIL TIM ================= */
   var CROWN_TITLE = { owner: 'Owner', admin1: 'Admin 1', admin2: 'Admin 2' };
-  function crk(r){ return r === 'owner' || r === 'admin1' || r === 'admin2' ? r : (ROLE_RE.test(String(r || '')) ? 'admin3' : 'admin2'); }
+  function crk(r){ return r === 'owner' || r === 'admin1' || r === 'admin2' ? r : r === 'dev' ? 'admin1' : (ROLE_RE.test(String(r || '')) ? 'admin3' : 'admin2'); }
   function crownSvg(role){
     var k = crk(role);
     return '<svg class="cr" viewBox="0 0 24 24" aria-hidden="true">' +

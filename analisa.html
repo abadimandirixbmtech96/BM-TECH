@@ -989,6 +989,17 @@
     </div>
   </section>
 
+  <section class="panel" id="wsPanel">
+    <p class="analytics-section-title">Penjualan Warung <span class="section-period" data-period-label></span></p>
+    <div class="income-card">
+      <p class="income-total-label">🛒 Omzet Kasir Warung</p>
+      <p class="income-total-value"><span id="wsValue">Rp 0</span></p>
+      <p class="income-total-sub" id="wsSub">Belum ada penjualan warung</p>
+      <div class="bar-list" id="wsTop" style="margin-top:12px"></div>
+      <p class="bar-note">Terpisah dari Cash dan Transfer kas bengkel. Nota batal tidak dihitung, retur dikurangkan.</p>
+    </div>
+  </section>
+
   <section class="panel" id="shopPanel">
     <p class="analytics-section-title">Barang Dashboard Shop <span class="section-period" data-period-label></span></p>
     <div class="hero-nav" id="shopTabs"><button type="button" data-m="out" class="active">Terpakai</button><button type="button" data-m="in">Stok Masuk</button></div>
@@ -2834,6 +2845,7 @@
     renderCustomerSplit(txs);
     renderOps(currentIncomePeriod);
     renderShop(currentIncomePeriod);
+    renderWarungSales(currentIncomePeriod);
     renderBusyTimes(txs, currentIncomePeriod);
     historyLimit = HISTORY_PAGE;
     renderHistory(txs);
@@ -3026,6 +3038,61 @@
         </div>
         <div class="bar-track"><div class="bar-fill" style="width:${Math.round((g.total / max) * 100)}%"></div></div>
       </div>`).join('') + (groups.length > limit ? `<p class="bar-note">+ ${groups.length - limit} lainnya tidak ditampilkan</p>` : '');
+  }
+
+  let wsNota = [], wsBaris = [], wsRetur = [], wsErr = false;
+  async function wsFetch(table, cols, filter) {
+    const out = [];
+    for (let from = 0; ; from += NOTES_PAGE_SIZE) {
+      let q = supabaseClient.from(table).select(cols).order('id').range(from, from + NOTES_PAGE_SIZE - 1);
+      if (filter) q = filter(q);
+      const { data, error } = await q;
+      if (error) throw error;
+      out.push(...(data || []));
+      if (!data || data.length < NOTES_PAGE_SIZE) break;
+    }
+    return out;
+  }
+  async function loadWarungSales() {
+    try {
+      const notas = await wsFetch('shop_v_nota', 'id, tanggal, total, nilai_retur, batal, tipe', q => q.eq('tipe', 'jual').eq('batal', false));
+      const ids = new Set(notas.map(n => n.id));
+      const baris = (await wsFetch('shop_nota_baris', 'id, nota_id, nama, satuan, qty, harga')).filter(b => ids.has(b.nota_id));
+      const retur = await wsFetch('shop_retur', 'id, nota_id');
+      const rmap = new Map(retur.filter(r => ids.has(r.nota_id)).map(r => [r.id, r.nota_id]));
+      const rb = (await wsFetch('shop_retur_baris', 'id, retur_id, nama, qty, harga')).filter(b => rmap.has(b.retur_id));
+      wsNota = notas; wsBaris = baris; wsRetur = rb; wsErr = false;
+      return true;
+    } catch (err) {
+      console.error('Gagal memuat penjualan warung:', err && err.message ? err.message : err);
+      wsErr = true; return false;
+    }
+  }
+  function renderWarungSales(period) {
+    const v = $('wsValue'), sub = $('wsSub'), top = $('wsTop');
+    if (!v) return;
+    if (wsErr) { v.textContent = 'Rp 0'; sub.textContent = 'Gagal memuat penjualan warung'; top.innerHTML = ''; return; }
+    const { start, end } = getPeriodRange(period), all = period === 'all';
+    const inP = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); if (!m) return false; const t = new Date(+m[1], +m[2] - 1, +m[3], 12); return all || (t >= start && t <= end); };
+    const notas = wsNota.filter(n => inP(n.tanggal)), ids = new Set(notas.map(n => n.id));
+    const omzet = notas.reduce((a, n) => a + (Number(n.total) || 0) - (Number(n.nilai_retur) || 0), 0);
+    const map = new Map();
+    wsBaris.filter(b => ids.has(b.nota_id)).forEach(b => {
+      const k = String(b.nama || 'Tanpa nama'); let g = map.get(k);
+      if (!g) { g = { nama: k, satuan: b.satuan || '', qty: 0, nilai: 0 }; map.set(k, g); }
+      g.qty += Number(b.qty) || 0; g.nilai += (Number(b.qty) || 0) * (Number(b.harga) || 0);
+    });
+    wsRetur.forEach(b => {
+      const g = map.get(String(b.nama || 'Tanpa nama')); if (!g) return;
+      g.qty -= Number(b.qty) || 0; g.nilai -= (Number(b.qty) || 0) * (Number(b.harga) || 0);
+    });
+    const list = [...map.values()].filter(g => g.qty > 0).sort((a, b) => b.qty - a.qty || b.nilai - a.nilai).slice(0, 5);
+    v.textContent = formatRupiah(omzet);
+    sub.textContent = notas.length ? notas.length + ' nota' : 'Belum ada penjualan warung';
+    const max = list.length ? list[0].qty : 1;
+    top.innerHTML = list.length ? '<p class="bar-note" style="margin:0 0 6px">Barang terlaris</p>' + list.map(g => `
+      <div class="bar-row"><div class="bar-top"><span class="bar-name">${escapeHtml(g.nama)}<span class="bar-meta">${g.qty} ${escapeHtml(g.satuan)}</span></span><span class="bar-count">${formatRupiah(g.nilai)}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round((g.qty / max) * 100)}%"></div></div></div>`).join('') : '';
   }
 
   async function loadShopData() {
@@ -3273,7 +3340,7 @@
 
     const ok = await loadAnalyticsData();
     if (ok) {
-      const [debtOk, opsOk, shopOk] = await Promise.all([loadDebtData(), loadOpsData(), loadShopData()]);
+      const [debtOk, opsOk, shopOk] = await Promise.all([loadDebtData(), loadOpsData(), loadShopData(), loadWarungSales()]);
       debtLoadError = !debtOk; opsLoadError = !opsOk; shopLoadError = !shopOk;
     } else { debtLoadError = true; opsLoadError = true; shopLoadError = true; }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bmtech-shell-v88';
+const CACHE_NAME = 'bmtech-shell-v91';
 const DATA_CACHE = 'bmtech-data-v1';
 const DATA_ORIGIN = 'https://bm-data.invalid';
 const NET_WAIT_MS = 2500;
@@ -14,7 +14,7 @@ const PAGES = [
   '/calculator.html', '/salary-recap.html', '/panduan.html', '/buku-warung.html', '/galeri-bm.html'
 ];
 const ASSETS = [
-  '/bm-app.js', '/bm-theme.js', '/bm-lang.js', '/bm-swipe-back.js', '/bm-session.js', '/bm-merge.js', '/bm-update.js', '/bm-dialog.js', '/bm-jarvis.js',
+  '/bm-app.js', '/bm-theme.js', '/bm-lang.js', '/bm-swipe-back.js', '/bm-exit-guard.js', '/bm-session.js', '/bm-merge.js', '/bm-update.js', '/bm-dialog.js', '/bm-jarvis.js',
   '/bm-visual.js', '/bm-voice.js', '/bm-warung-pick.js', '/bm-shop-sync.js', '/bm-nota.js',
   '/manifest.json', '/manifest-admin.json', '/manifest-shop.json', '/icons/icon-shop-192.png', '/icons/icon-shop-512.png', '/icons/apple-touch-icon-shop.png', '/icons/favicon-shop-32.png', '/manifest-calculator.json',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png',

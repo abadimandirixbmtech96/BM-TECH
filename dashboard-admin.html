@@ -946,6 +946,22 @@
     width: 100%;
     outline: none;
   }
+  .search-clear-btn {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    margin-right: -6px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.16);
+    color: #FFF;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body.theme-light .search-clear-btn { background: rgba(0,0,0,0.10); color: #1C1C1E; }
 
   .chips-container { display: flex; flex-direction: column; gap: 0; margin-top: 4px; }
   .chip {
@@ -2692,6 +2708,9 @@
     <div class="search-input-box">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input type="text" id="searchInputField" placeholder="Cari folder...">
+      <button type="button" class="search-clear-btn" id="btnSearchClear" aria-label="Hapus teks" style="display:none">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
   </div>
   <div class="search-results-header" id="searchResultsHeader" style="display:none;">
@@ -2768,6 +2787,7 @@
   </div>
 </div>
 
+<div id="folderViewMarker" style="display:none" aria-hidden="true"></div>
 <div class="note-detail-overlay" id="noteDetailOverlay">
   <div class="settings-top">
     <button class="header-btn" id="btnNoteDetailBack">
@@ -6206,6 +6226,24 @@
     });
   }
 
+  (function setupSearchClear() {
+    const field = document.getElementById('searchInputField');
+    const btn = document.getElementById('btnSearchClear');
+    const sync = () => { btn.style.display = field.value !== '' ? 'flex' : 'none'; };
+    field.addEventListener('input', sync);
+    field.addEventListener('focus', sync);
+    field.addEventListener('blur', () => setTimeout(sync, 0));
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+    btn.addEventListener('click', () => {
+      field.value = '';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.focus();
+      sync();
+    });
+    setInterval(sync, 400);
+  })();
+
   let searchDebounce = null;
   document.getElementById('searchInputField').addEventListener('input', (e) => {
     clearTimeout(searchDebounce);
@@ -8022,6 +8060,7 @@
       { id: 'noteDetailOverlay',     close: rm('noteDetailOverlay') },
       { id: 'searchOverlay',         close: rm('searchOverlay') },
       { id: 'drawer',                close: rm('drawer', 'drawerOverlay') },
+      { id: 'folderViewMarker',      close: () => { $id('folderViewMarker').classList.remove('open'); backToAllFolders(); } },
     ].filter(L => $id(L.id));
     const byId = {};
     LAYERS.forEach(L => { L.el = $id(L.id); byId[L.id] = L; });
@@ -8074,6 +8113,20 @@
       e.preventDefault();
       $id('btnSearchOpen').click();
     });
+
+    const folderMarker = $id('folderViewMarker');
+    function backToAllFolders() {
+      expandedFolderId = null;
+      expandedYear = null;
+      loadAllNotesInDashboard();
+      localStorage.setItem(LAST_FOLDER_KEY, '__all__');
+    }
+    function syncFolderMarker() {
+      const away = !!activeCategoryId && activeCategoryId !== '__all__';
+      if (away !== folderMarker.classList.contains('open')) folderMarker.classList.toggle('open', away);
+    }
+    setInterval(syncFolderMarker, 250);
+    new MutationObserver(syncFolderMarker).observe($id('currentCategoryTitle'), { childList: true, characterData: true, subtree: true });
 
     window.__bmCanBack = () => tracked.size > 0 || pageModal.classList.contains('open') || editorModal.classList.contains('open');
 

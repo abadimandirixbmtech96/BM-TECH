@@ -430,3 +430,12 @@ Satu software, beberapa aplikasi, satu database Supabase (project id `zgzmbneqqz
 - `dashboard-admin.html`: Settings, Haptic, tombol Kasir dan layar Sampah dihapus; fungsi pindah ke sampah tetap.
 - `system-management.html`, `daftar-nomor-hp.html`: tombol kembali ke My Profile; `analisa.html`, `folder-baru.html`, `panduan.html`, `salary-recap.html`: kembali memakai riwayat bila berasal dari halaman sendiri; sheet dan dialog salary-recap jadi layer.
 - Uji kegagalan yang sudah ada sebelum perubahan ini: `ana.js` "panel detail stok masuk 480.000".
+
+## §44 Putaran gabungan (sw v91)
+- bm-swipe-back.js: window.bmLayer (open/closed/after/watch/views/count), drop/later/zomb/settle; di iframe tanpa layer, back mengirim 'close-editor' / {type:'close-page'} ke parent.
+- bm-exit-guard.js (baru, dipasang di my-profile-bm.html dan admin-login.html): sentinel history {bmExit}; back di dasar menampilkan toast, back kedua dalam 2 detik keluar.
+- dashboard-admin.html: tombol X pencarian; marker folder (#folderViewMarker) agar back dari folder kembali ke "Semua" dulu.
+- editor-data-administrator.html: Keterangan = teks otomatis di baris atas, daftar PJ bernomor "1. Nama:" di bawah; auto-numbering manual (Enter lanjut, item kosong hapus baris, sisip/hapus renumber, desimal tidak dianggap list); tombol X di PJ dan Customer.
+- my-profile-bm.html: role 'dev' berdiri sendiri (izin penuh kecuali Kelola Admin, is_dev=true), tab "Akun", hapus role Admin N yang kosong (N>2), switch Developer dihapus. Membuat akun Dev: edge function admin-manage tetap hanya menerima adminN, jadi klien membuat sebagai admin1 lalu update role='dev'.
+- analisa.html: kartu Penjualan Warung dari shop_v_nota + shop_nota_baris + shop_retur(_baris); batal dikecualikan, retur dikurangkan; terpisah dari Cash/Transfer.
+- DB (sudah dijalankan): CHECK role admin_roles & role_permissions menerima 'dev'; baris role_permissions dev; policy role_permissions_delete (owner, role bukan owner/dev/admin1/admin2 dan tanpa akun); akun reynaldtesla@gmail.com role dev.

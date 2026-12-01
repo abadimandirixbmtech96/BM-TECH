@@ -157,6 +157,16 @@
 
       try { var ps = window.parent.history.state; if (!(ps && (ps.bmHub || ps.bmRecap))) { window.parent.postMessage({ type: 'bm-nav', to: 'profile', from: window.frameElement.id }, location.origin); return; } } catch (e) {}
     }
+    if (inFrame && !layers.length) {
+      try {
+        var fid = window.frameElement && window.frameElement.id;
+        var busy = typeof window.__bmCanBack === 'function' && window.__bmCanBack();
+        if (!busy && (fid === 'editorFrame' || fid === 'pageFrame')) {
+          window.parent.postMessage(fid === 'editorFrame' ? 'close-editor' : { type: 'close-page' }, location.origin);
+          return;
+        }
+      } catch (e) {}
+    }
     if (mode === 'page') { window.__bmSwipeNav = true; try { sessionStorage.setItem('bm-swipe-nav', '1'); } catch (e) {} }
     history.back();
   }
