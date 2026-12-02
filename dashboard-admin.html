@@ -3349,7 +3349,7 @@
     if (keepYm && prevYm[keepYm]) folderYearMonthData[keepYm] = prevYm[keepYm];
 
     categoriesData = (folders || [])
-      .filter(f => f && f.id && typeof f.name === 'string' && f.name.trim() !== '')
+      .filter(f => f && f.id && typeof f.name === 'string' && f.name.trim() !== '' && !/warung/i.test(f.name))
       .map(f => ({
         id: f.id,
         name: f.name,
@@ -3425,7 +3425,6 @@
     bukubesar: '#2FA866',
     bukukasbon: '#E8892B',
     bukuhutangpiutang: '#E04F5F',
-    bukuwarung: '#3B8FE0',
     bukuoperasional: '#8B5CF6'
   };
 
@@ -3433,7 +3432,6 @@
     bukubesar: 'Buku Besar',
     bukukasbon: 'Kasbon',
     bukuhutangpiutang: 'Hutang Piutang',
-    bukuwarung: 'Warung',
     bukuoperasional: 'Operasional'
   };
 
@@ -3796,6 +3794,7 @@
   async function toggleFolderAccordion(catId) {
     if (accBusy) return;
     accBusy = 1;
+    let fromCache = false;
     try {
       accTapFx(catId);
       if (expandedFolderId === catId) {
@@ -3806,18 +3805,28 @@
         return;
       }
       if (expandedFolderId) await accShrink(accListOf(expandedFolderId));
+      if (!folderYearMonthData[catId]) {
+        try {
+          const c = JSON.parse(localStorage.getItem('bm-ym-' + catId) || 'null');
+          if (c && Array.isArray(c.years) && c.monthsByYear) { folderYearMonthData[catId] = c; fromCache = true; }
+        } catch (e) {}
+      }
       expandedFolderId = catId;
       expandedYear = null;
       accRender();
       accGrow(accListOf(catId), 0, document.querySelector(`#categoryFolderList .folder-item[data-cat-id="${CSS.escape(catId)}"]`), true);
     } finally { accBusy = 0; }
 
-    if (!folderYearMonthData[catId]) {
+    if (!folderYearMonthData[catId] || fromCache) {
+      await new Promise(r => setTimeout(r, 360));
+      if (expandedFolderId !== catId) return;
+      const before = fromCache ? JSON.stringify(folderYearMonthData[catId]) : '';
       await loadFolderYearMonths(catId);
       if (expandedFolderId === catId) {
+        if (fromCache && JSON.stringify(folderYearMonthData[catId]) === before) return;
         const old = accListOf(catId), h0 = old ? old.getBoundingClientRect().height : 0;
         accRender();
-        accGrow(accListOf(catId), h0, document.querySelector(`#categoryFolderList .folder-item[data-cat-id="${CSS.escape(catId)}"]`), true);
+        if (!fromCache) accGrow(accListOf(catId), h0, document.querySelector(`#categoryFolderList .folder-item[data-cat-id="${CSS.escape(catId)}"]`), true);
       }
     }
   }
@@ -3856,6 +3865,7 @@
     });
 
     folderYearMonthData[catId] = { years, monthsByYear };
+    try { localStorage.setItem('bm-ym-' + catId, JSON.stringify(folderYearMonthData[catId])); } catch (e) {}
   }
 
   async function toggleYearAccordion(catId, year) {

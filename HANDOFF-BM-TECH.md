@@ -439,3 +439,11 @@ Satu software, beberapa aplikasi, satu database Supabase (project id `zgzmbneqqz
 - my-profile-bm.html: role 'dev' berdiri sendiri (izin penuh kecuali Kelola Admin, is_dev=true), tab "Akun", hapus role Admin N yang kosong (N>2), switch Developer dihapus. Membuat akun Dev: edge function admin-manage tetap hanya menerima adminN, jadi klien membuat sebagai admin1 lalu update role='dev'.
 - analisa.html: kartu Penjualan Warung dari shop_v_nota + shop_nota_baris + shop_retur(_baris); batal dikecualikan, retur dikurangkan; terpisah dari Cash/Transfer.
 - DB (sudah dijalankan): CHECK role admin_roles & role_permissions menerima 'dev'; baris role_permissions dev; policy role_permissions_delete (owner, role bukan owner/dev/admin1/admin2 dan tanpa akun); akun reynaldtesla@gmail.com role dev.
+
+## §45 Putaran lanjutan (sw v92)
+- my-profile-bm.html: tabel akses punya kolom Dev (tetap, tidak bisa diubah), kolom role kosong diberi tanda "kosong", kartu penjelasan Owner/Admin/Dev, kartu langkah serah terima Owner, tombol hapus role kosong tepat di bawah tabel. Tombol Warung: bila Dashboard Shop belum dipasang (bm-shop-ok belum ada) muncul pilihan "Pasang aplikasi" atau "Buka langsung"; pilihan langsung menyimpan bm-shop-skip selama 7 hari.
+- bm-pasang.js (baru, dipasang di dashboard-shop.html): dengan ?pasang=1 menampilkan banner Pasang BM Warung memakai beforeinstallprompt; menandai bm-shop-ok setelah terpasang atau saat berjalan standalone.
+- dashboard-admin.html: tahun/bulan folder disimpan di localStorage (bm-ym-<id>) dan ditampilkan seketika, lalu disegarkan di latar tanpa animasi kedua; pemuatan jaringan menunggu animasi buka selesai. Folder yang namanya memuat "warung" disembunyikan dari daftar (data tidak dihapus).
+- editor kasbon, hutang-piutang, operasional: tombol X pada kolom nama/buyer/seller seperti Editor Administrator.
+- PWABuilder: index.html mengalihkan ke admin-login.html dan memuat manifest-admin.json; manifest-admin.json diberi id; vercel.json menulis ulang /.well-known/assetlinks.json ke /assetlinks.json (isi masih [] sampai sidik jari kunci APK terbit).
+- Komentar satu baris dibersihkan dari file yang disentuh.

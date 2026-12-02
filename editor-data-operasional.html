@@ -411,6 +411,10 @@
   .field .price-input-wrap input{ padding-left:38px; }
 
   .suggest-wrap{ position:relative; }
+  .clr-wrap{ display:block; position:relative; }
+  .clr-wrap > input{ display:block; padding-right:42px; }
+  .clr-btn{ display:none; position:absolute; right:8px; top:50%; transform:translateY(-50%); width:28px; height:28px; border:0; border-radius:50%; background:var(--line); color:var(--ink-soft); align-items:center; justify-content:center; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .clr-wrap.has > .clr-btn{ display:flex; }
   .suggest-list{
     display:none; position:absolute; left:0; right:0; bottom:calc(100% + 8px); z-index:30;
     border-radius:16px; border:1.5px solid var(--line); background:var(--paper-alt);
@@ -3359,6 +3363,35 @@ if (window.bmLayer) {
   });
 }
 });
+  function setupClearBtn(id){
+    const el = document.getElementById(id);
+    if (!el || el.dataset.clr) return;
+    el.dataset.clr = '1';
+    const w = document.createElement('span');
+    w.className = 'clr-wrap';
+    el.parentNode.insertBefore(w, el);
+    w.appendChild(el);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'clr-btn'; b.setAttribute('aria-label', 'Hapus teks');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    w.appendChild(b);
+    const sync = () => w.classList.toggle('has', el.value !== '' && document.activeElement === el);
+    el.addEventListener('input', sync);
+    el.addEventListener('focus', sync);
+    el.addEventListener('blur', () => setTimeout(sync, 120));
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+    b.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+    b.addEventListener('click', () => {
+      el.value = '';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.focus();
+      sync();
+    });
+  }
+  setupClearBtn('inputBuyer');
+  setupClearBtn('inputSeller');
+  setupClearBtn('detBuyerEdit');
+  setupClearBtn('detSellerEdit');
 </script>
 </body>
 </html>

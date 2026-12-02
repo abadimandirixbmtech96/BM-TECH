@@ -20,7 +20,6 @@
   /* warna sistem & font diatur dari System Management lewat bm-theme.js (inline di <html>):
      --accent, --accent-yellow, --on-accent, --accent-rgb, --accent-glow, --bm-font. Nilai di bawah hanya cadangan. */
   :root { --accent: #F0A529; --accent-yellow: #F0A529; --on-accent: #1C1B19; }
-  /* font ikut pengaturan dashboard: --bm-font dari bm-theme.js (termasuk font custom BMCustom), bold dari bm-font-bold */
   body.font-bold-mode * { font-weight: 700 !important; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; }
@@ -41,7 +40,6 @@
   input { font: inherit; color: inherit; -webkit-user-select: text; user-select: text; }
   svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-  /* ---------- kerangka ---------- */
   .app { max-width: 480px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 150px; }
   .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
   .round { width: 44px; height: 44px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); display: grid; place-items: center; flex: none; }
@@ -51,7 +49,6 @@
   .badge.owner { background: color-mix(in srgb, var(--accent-yellow) 18%, transparent); color: var(--accent-yellow); }
   .badge svg.i { width: 12px; height: 12px; stroke-width: 2.4; }
 
-  /* ---------- profil kustom + detail perangkat ---------- */
   .avatar.photo { background-size: cover; background-position: center; }
   button.avatar { padding: 0; }
   .hero .bio { margin: 0 0 8px; font-size: 13.5px; color: var(--text); opacity: .85; word-break: break-word; }
@@ -77,7 +74,6 @@
   details.dv .rw.ua span { font-family: ui-monospace, Menlo, monospace; font-size: 11px; opacity: .8; word-break: break-all; }
   .onl-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-right: 5px; }
 
-  /* ---------- fitur Owner & Dev ---------- */
   .wk { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
   .wk:last-child { border-bottom: 0; }
   .wk .nm { min-width: 0; flex: 1; }
@@ -115,18 +111,15 @@
   .fd-bar { height: 7px; border-radius: 4px; background: var(--soft); margin: 7px 0 6px; overflow: hidden; } .fd-bar b { display: block; height: 100%; border-radius: 4px; }
   .fd small { color: var(--muted); font-size: 11.5px; line-height: 1.5; display: block; }
 
-  /* ---------- Dashboard tertanam: beralih tanpa memuat ulang halaman ---------- */
   #dashHub { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; border: 0; background: var(--bg); transform: translateX(100%); visibility: hidden; pointer-events: none; transition: transform .3s cubic-bezier(.32,.72,0,1), visibility 0s linear .3s; }
   #dashHub.on { transform: none; visibility: visible; pointer-events: auto; transition: transform .3s cubic-bezier(.32,.72,0,1), visibility 0s; }
   #recapHub { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; border: 0; background: var(--bg); transform: translateX(100%); visibility: hidden; pointer-events: none; transition: transform .3s cubic-bezier(.32,.72,0,1), visibility 0s linear .3s; }
   #recapHub.on { transform: none; visibility: visible; pointer-events: auto; transition: transform .3s cubic-bezier(.32,.72,0,1), visibility 0s; }
-/* Jarvis: lapisan yang meluncur dari bawah, dimuat sekali (percakapan tetap ada saat dibuka lagi) */
 #jvHub { position: fixed; inset: 0; z-index: 70; width: 100%; height: 100%; border: 0; background: var(--bg); transform: translateY(100%); visibility: hidden; pointer-events: none; transition: transform .34s cubic-bezier(.32,.72,0,1), visibility 0s linear .34s; }
 #jvHub.on { transform: none; visibility: visible; pointer-events: auto; transition: transform .34s cubic-bezier(.32,.72,0,1), visibility 0s; }
 @media (prefers-reduced-motion: reduce) { #jvHub, #jvHub.on { transition: none; } }
   @media (prefers-reduced-motion: reduce) { #dashHub, #dashHub.on, #recapHub, #recapHub.on { transition: none; } }
 
-  /* ---------- dock: navigasi liquid glass di paling bawah ---------- */
   .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 28px 16px calc(env(safe-area-inset-bottom, 0px) + 12px); pointer-events: none; background: none; }
   .dock-in { max-width: 448px; margin: 0 auto; pointer-events: auto; }
   #nav { --sf: var(--card); --nb: rgba(255,255,255,.8); --mu: var(--muted); --tx: var(--text); --acx: var(--accent-yellow); --spring: cubic-bezier(.3,1.35,.5,1); position: relative; display: flex; width: 100%; box-sizing: border-box; padding: 6px; border-radius: 34px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; box-shadow: 0 12px 26px -8px rgba(0,0,0,.34), 0 2px 5px rgba(0,0,0,.12); transition: transform .45s var(--spring), box-shadow .3s; }
@@ -152,7 +145,6 @@
   .ngsvg #nav.ng .lens { -webkit-backdrop-filter: url(#lensF) saturate(1.25) brightness(1.1); backdrop-filter: url(#lensF) saturate(1.25) brightness(1.1); }
   svg.ngdefs { position: absolute; width: 0; height: 0; pointer-events: none; }
 
-  /* ---------- panel ---------- */
   .panel { display: none; }
   .panel.on { display: block; animation: rise .28s ease both; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -259,7 +251,6 @@
   .devtag { font-size: 10px; font-weight: 800; letter-spacing: .06em; background: color-mix(in srgb, var(--accent-yellow) 18%, transparent); color: var(--accent-yellow); padding: 3px 8px; border-radius: 6px; margin-left: 6px; vertical-align: middle; }
   .cnt2 { font-size: 11px; color: var(--muted); text-align: right; margin-top: 4px; }
 
-  /* halaman layar penuh (Alat Developer) */
   .srow { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 16px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
   .srow:last-child { border-bottom: 0; }
   .srow small { color: var(--muted); font-size: 13px; font-weight: 700; }
@@ -272,7 +263,6 @@
   .page .app { padding-bottom: 48px; }
   body.pgopen { overflow: hidden; }
 
-  /* komponen pengumuman: banner & popup */
   .k-up { --kc: var(--accent-yellow); } .k-fx { --kc: var(--ok); } .k-in { --kc: var(--muted); }
   .ann-b { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); margin-bottom: 12px; border: 1px solid color-mix(in srgb, var(--kc) 38%, transparent); }
   .ann-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--kc) 16%, transparent); color: var(--kc); flex: none; }
@@ -340,7 +330,6 @@
   .avatar .pv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; z-index: 0; pointer-events: none; }
   .avatar .cam { z-index: 2; }
 
-  /* ---------- kartu profil dengan banner (Home) ---------- */
   .hcard { padding: 0; }
   .banner { position: relative; aspect-ratio: 8 / 3; width: 100%; border-radius: 22px 22px 0 0; overflow: hidden;
     background: radial-gradient(130% 150% at 88% -25%, rgba(255,255,255,.38), rgba(255,255,255,0) 58%),
@@ -369,7 +358,6 @@
   button.team { width: 100%; text-align: left; }
   .team .rc { width: 16px; height: 16px; transform: rotate(-90deg); color: var(--muted); }
 
-  /* ---------- sheet profil anggota tim (Owner) ---------- */
   .sh-prof { max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .pf .pf-b { border-radius: 18px; }
   .pf .pf-row { margin-top: -42px; padding-left: 14px; }
@@ -380,7 +368,6 @@
   .pf .pf-bio { margin: 0 0 8px; color: var(--text); opacity: .85; font-size: 13.5px; word-break: break-word; }
   .pf .pf-kv { margin: 12px 0 16px; border-top: 1px solid var(--line); }
 
-  /* ---------- viewer foto/video: Liquid Glass ---------- */
   .lb { position: fixed; inset: 0; z-index: 120; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; -webkit-user-select: none; user-select: none; overscroll-behavior: contain; }
   .lb.on { display: flex; }
   .lb-bg { position: absolute; inset: 0; opacity: 0;
@@ -415,7 +402,6 @@
   @media (prefers-reduced-motion: reduce) {
     .lb-bg, .lb-stage, .lb-cap, .lb-x { transition-duration: .01s !important; transition-delay: 0s !important; }
   }
-  /* ---------- tablet & desktop: memakai lebar layar, tidak menjadi kolom HP sempit ---------- */
   @media (min-width: 760px) {
     .app { max-width: 720px; padding-left: 24px; padding-right: 24px; }
     .grid2 { grid-template-columns: repeat(3, 1fr); }
@@ -433,7 +419,6 @@
     .grid2 { grid-template-columns: repeat(4, 1fr); }
   }
 
-  /* Rasa iOS: halaman Profil bergeser sedikit ke kiri & meredup saat lapisan (Dashboard/Rekap) masuk dari kanan */
   #p-home, .head, .dock-in { transition: transform .5s cubic-bezier(.32,.72,0,1), opacity .5s cubic-bezier(.32,.72,0,1); }
   html.bm-push-on #p-home, html.bm-push-on .head, html.bm-push-on .dock-in { transform: translate3d(calc(-24vw * (1 - var(--bm-pull, 0))), 0, 0); opacity: calc(.6 + .4 * var(--bm-pull, 0)); }
   html.bm-dragging #p-home, html.bm-dragging .head, html.bm-dragging .dock-in { transition: none; }
@@ -470,7 +455,6 @@
     <button class="badge" id="roleBadge" aria-label="Role">Owner</button>
   </div>
 
-  <!-- HOME -->
   <section class="panel on" id="p-home">
    <div class="home-side">
     <div class="card hcard">
@@ -500,7 +484,6 @@
    </div>
   </section>
 
-  <!-- AKUN -->
   <section class="panel" id="p-akun">
     <div class="card" style="text-align:center">
       <button class="avatar" id="avAkun" type="button" data-view="avatar" data-uid="draft" aria-label="Lihat foto profil" style="margin:16px auto 10px;width:96px;height:96px;font-size:34px"><span id="avAkunTxt">OW</span><span class="cam" aria-label="Ganti foto"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
@@ -534,23 +517,22 @@
     </div>
   </section>
 
-  <!-- AKTIVITAS -->
   <section class="panel" id="p-aktivitas">
     <div class="chips" id="logChips"></div>
     <div class="card" id="logList" style="padding:6px 18px"></div>
   </section>
 
-  <!-- AKSES -->
   <section class="panel" id="p-akses">
     <p class="hint" id="aksesHint"></p>
+    <div class="card" id="roleGuide" style="padding:6px 18px"></div>
     <div class="card" id="aksesCard"></div>
-    <button class="btn ghost" id="btnAddRole" style="display:none"></button><div id="roleDelWrap"></div>
+    <div id="roleDelWrap"></div>
+    <button class="btn ghost" id="btnAddRole" style="display:none"></button>
     <button class="btn ghost" id="btnReset">Kembalikan ke bawaan</button>
     <div id="admCard"></div>
     <div id="permHistWrap" hidden><div class="sec">Riwayat perubahan izin</div><div class="card" id="permHist" style="padding:4px 18px"></div></div>
   </section>
 
-  <!-- KEAMANAN -->
   <section class="panel" id="p-keamanan">
     <div class="sec" style="margin-top:6px">Perangkat yang sedang masuk</div>
     <div class="card" id="devList" style="padding:2px 18px"></div>
@@ -575,7 +557,6 @@
 </div></div>
 <svg class="ngdefs" aria-hidden="true"><filter id="lensF" filterUnits="userSpaceOnUse" x="0" y="0" width="80" height="48" color-interpolation-filters="sRGB"><feImage id="lensMap" x="0" y="0" width="80" height="48" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="30" xChannelSelector="R" yChannelSelector="G" result="d1"/><feColorMatrix in="d1" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/><feDisplacementMap in="SourceGraphic" in2="m" scale="20" xChannelSelector="R" yChannelSelector="G" result="d2"/><feColorMatrix in="d2" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="gb"/><feBlend in="r" in2="gb" mode="screen"/></filter></svg>
 
-<!-- HALAMAN DEVELOPER: Pengumuman Update (demo) -->
 <div class="page" id="pgAnn"><div class="app">
   <div class="head">
     <button class="round" data-close="pgAnn" aria-label="Kembali"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -617,7 +598,6 @@
   <div class="card" id="annHist" style="padding:4px 18px"></div>
 </div></div>
 
-<!-- HALAMAN DEVELOPER: Info Sistem -->
 <div class="page" id="pgInfo"><div class="app">
   <div class="head">
     <button class="round" data-close="pgInfo" aria-label="Kembali"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -740,7 +720,6 @@
 <script src="/bm-session.js"></script>
 <script>
 function bmMain(REAL){
-  /* Halaman Profil: akun, role, izin, pengumuman, dan log dibaca/ditulis ke Supabase lewat sesi login Dashboard. */
 
   var ROLE_RE = /^admin([1-9][0-9]?)$/;
   function validRole(r){ return r === 'owner' || r === 'dev' || ROLE_RE.test(String(r || '')); }
@@ -785,7 +764,6 @@ function bmMain(REAL){
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
   var S = { me: REAL.email, admins: [], roles: ['admin1', 'admin2'], perms: clone(DEFAULTS), devices: {}, logins: [], ann: [], seen: {}, annSeen: {}, extraLogs: [], media: {}, mediaDirty: true };
 
-  /* ---------- satu pintu untuk akun & role ---------- */
   function acct(id){ for (var i = 0; i < S.admins.length; i++) if (S.admins[i].id === id) return S.admins[i]; return null; }
   function me(){ var a = acct(S.me); return a && a.active ? a : null; }
   function getRole(){ var a = me(); return a ? a.role : 'admin2'; /* gagal baca → akses paling sempit */ }
@@ -800,9 +778,7 @@ function bmMain(REAL){
   function nameOfId(id){ var a = acct(id); return a ? a.name : 'Admin'; }
   function allLogs(){ return S.extraLogs; }
   function permCount(a){ return FEATURES.filter(function(f){ return S.perms[a.role][f.k]; }).length; }
-  /* ---------- foto & warna profil ---------- */
   function ink(hex){ var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? '#1C1B19' : '#fff'; }
-  /* paint: foto/inisial + (opsional) video profil + mahkota sesuai role. Poster video selalu tersimpan sebagai foto biasa. */
   function paint(el, txt, name, avatar, accent, vid, role){
     if (avatar) { el.classList.add('photo'); el.style.backgroundImage = 'url("' + avatar + '")'; el.style.backgroundColor = ''; txt.textContent = ''; }
     else {
@@ -837,7 +813,6 @@ function bmMain(REAL){
   function toast(m){ var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2300); }
   function initials(n){ var w = String(n).trim().split(/\s+/); return ((w[0] || '?')[0] + (w[1] ? w[1][0] : (w[0] || '')[1] || '')).toUpperCase(); }
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  /* data dari pengguna/server: di-escape dan ditandai supaya bm-lang.js tidak ikut menerjemahkannya */
   function uu(s){ return '<span data-no-i18n>' + esc(s) + '</span>'; }
   function T(s){ try { return window.BMLang && window.BMLang.active ? window.BMLang.t(s) : s; } catch (e) { return s; } }
   function hasOwn(o, k){ return Object.prototype.hasOwnProperty.call(o, k); }
@@ -861,14 +836,11 @@ function bmMain(REAL){
   function fmtDate(ts){ try { return new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } }
   function hhmm(){ var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   var DAY = 86400000;
-  /* Dicatat HANYA setelah server menerima aksinya (lihat srv), dan ditunggu sebelum data dimuat ulang. */
   function addLog(kind, text){
     kind = logKind(kind);
     try { return Promise.resolve(REAL.c.from('activity_log').insert({ actor_email: REAL.email, kind: kind, detail: text })).then(function(){}, function(){}); } catch (e) { return Promise.resolve(); }
   }
-  /* ---------- mode login: baca & tulis ke Supabase ---------- */
   function fmtT(ts){ try { return new Date(ts).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', ''); } catch (e) { return ''; } }
-  /* perangkat yang sama digabung jadi satu baris: id perangkat > user-agent+model > nama (login lama tanpa detail) */
   function devKey(l){
     var i = l.info;
     if (i && i.did) return l.a + '|did:' + i.did;
@@ -876,7 +848,6 @@ function bmMain(REAL){
     return l.a + '|lbl:' + l.d;
   }
   function cleanV(v){ v = String(v || ''); while (/\.0$/.test(v)) v = v.slice(0, -2); return v; }
-  /* Nama perangkat dibentuk dari data lengkap bila ada (versi OS sebenarnya), bukan dari teks lama yang bisa salah ("Android 10") */
   function devLabel(l){
     var i = l.info; if (!i || !i.b) return l.d;
     var n = i.b + (i.bv ? ' ' + String(i.bv).split('.')[0] : '') + ' · ' + (i.os || 'Perangkat') + (i.osv ? ' ' + cleanV(i.osv) : '');
@@ -895,7 +866,6 @@ function bmMain(REAL){
       c.from('activity_log').select('*').order('created_at', { ascending: false }).limit(120)
     ]);
     for (var i = 0; i < q.length; i++) if (q[i].error) throw q[i].error;
-    /* video profil + banner berukuran besar: hanya milik sendiri yang dimuat tiap refresh; milik orang lain dimuat saat dibuka (getMedia) */
     var keepMe = S.media[em];
     S.media = {};
     if (S.mediaDirty || !keepMe) {
@@ -945,7 +915,6 @@ function bmMain(REAL){
     var team = logins.filter(function(l){ return l.a !== em; }).slice(0, 8);
     var annSeen = {};
     try { var cr = await c.rpc('announcement_seen_counts'); if (cr && !cr.error && Array.isArray(cr.data)) cr.data.forEach(function(x){ annSeen[String(x.announcement_id)] = x.seen; }); } catch (e) {}
-    /* data tambahan: gagal membaca tidak boleh mengganggu halaman */
     var selfA = admins.filter(function(a){ return a.id === em; })[0];
     var ownerNow = !!(selfA && selfA.role === 'owner'), devNow = !!(selfA && (selfA.dev || selfA.role === 'dev'));
     S.permHist = []; S.week = []; S.settings = {};
@@ -958,7 +927,6 @@ function bmMain(REAL){
   }
   var loaded = false, busy = false;
   function bootShow(msg, err){ $('boot').hidden = false; $('bootBox').classList.toggle('err', !!err); $('bootMsg').textContent = msg; $('bootBtns').hidden = !err; }
-  /* Profil adalah halaman utama setelah login. Dashboard dibuka dari sini; Dashboard punya tombol "Profile" untuk kembali. */
   /* Dashboard dimuat sekali sebagai lapisan di atas Profil (iframe satu origin). Beralih = menggeser lapisan, tanpa reload.
      Dashboard memakai sesi login yang sama; tombol "Profile" di Dashboard mengirim pesan 'bm-nav' ke sini. */
   var hub = null, hubOn = false, hubPushed = false;
@@ -987,7 +955,6 @@ function bmMain(REAL){
     if (!hubPushed) { try { history.pushState({ bmHub: 1 }, ''); hubPushed = true; } catch (e) {} }
     showHub(true);
   }
-  /* Rekap Gaji: dimuat sekali sebagai lapisan di atas Profil, sama seperti Dashboard (tanpa memuat ulang halaman) */
   var recap = null, recapOn = false, recapPushed = false;
   function ensureRecap(){
     if (recap) return recap;
@@ -1013,7 +980,6 @@ function bmMain(REAL){
     if (!recapPushed) { try { history.pushState({ bmRecap: 1 }, ''); recapPushed = true; } catch (e) {} }
     showRecap(true);
   }
-  /* Jarvis: lapisan di atas Profil. Keluar dari Jarvis = lapisan turun, tanpa memuat ulang apa pun. */
   var jv = null, jvOn = false, jvPushed = false;
   function layerClass(){ document.documentElement.classList.toggle('bm-layer-on', !!(hubOn || recapOn || jvOn)); document.documentElement.classList.toggle('bm-push-on', !!(hubOn || recapOn)); }
   function ensureJv(){
@@ -1049,7 +1015,6 @@ function bmMain(REAL){
   window.addEventListener('message', function(e){
     if (e.origin !== location.origin) return;
     if (e.data && e.data.type === 'bm-nav' && e.data.to === 'profile') {
-      /* Tombol "Profile" / geser kembali dari Dashboard atau Rekap: tutup lewat riwayat supaya tombol back Android tidak 'nyangkut' */
       if (hub && e.source === hub.contentWindow) { if (history.state && history.state.bmHub) history.back(); else showHub(false); }
       if (recap && e.source === recap.contentWindow) { if (history.state && history.state.bmRecap) history.back(); else showRecap(false); }
     }
@@ -1069,11 +1034,9 @@ function bmMain(REAL){
       if (history.state && history.state.bmRecap) history.back(); else showRecap(false);
     }
   });
-  /* muat Dashboard di belakang layar setelah Profil tampil, supaya saat dibuka langsung siap */
   (function(){
     var go = function(){ try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {} ensureHub(); };
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 1500);
-    /* Rekap Gaji menyusul sedikit lebih lambat agar tidak berebut koneksi dengan Dashboard */
     var go2 = function(){ try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {} ensureRecap(); };
     setTimeout(go2, 5000);
   })();
@@ -1084,7 +1047,6 @@ function bmMain(REAL){
     Promise.resolve().then(function(){ return REAL.c.auth.signOut(); }).catch(function(){}).then(function(){ location.replace('admin-login.html'); });
   }
   function withTimeout(p, ms){ return Promise.race([p, new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('koneksi terlalu lama, coba lagi')); }, ms); })]); }
-  /* Salinan tampilan Profil di HP: dibuka berikutnya langsung tampil tanpa "Memuat…", lalu diperbarui diam-diam */
   var SNAP_KEY = 'bm-profile-snap-v1';
   function saveSnap(){
     try {
@@ -1117,7 +1079,6 @@ function bmMain(REAL){
   window.addEventListener('bm:refresh', function(e){ e.preventDefault(); if (!busy) refresh(); });
   $('bootBack').addEventListener('click', toLogin);
   try { REAL.c.auth.onAuthStateChange(function(ev){ if (ev === 'SIGNED_OUT') location.replace('admin-login.html'); }); } catch (e) {}
-  /* izin & role berubah di perangkat lain → tampilan Profil ikut menyesuaikan langsung (Realtime + cek ulang berkala) */
   (function(){
     var t = null, again = function(){ clearTimeout(t); t = setTimeout(function(){ if (loaded && !busy && !document.hidden) refresh(); }, 500); };
     try {
@@ -1139,7 +1100,6 @@ function bmMain(REAL){
     setInterval(check, 20000);
     document.addEventListener('visibilitychange', function(){ if (!document.hidden) check(); });
   })();
-  /* jalankan permintaan ke server, lalu muat ulang tampilan. Baris 0 = ditolak server (izin/RLS). */
   function srv(p, ok, log){
     if (busy) return Promise.resolve(toast('Sedang menyimpan, tunggu sebentar'));
     busy = true;
@@ -1162,7 +1122,6 @@ function bmMain(REAL){
     });
   }
 
-  /* ---------- render ---------- */
   function renderHome(){
     var a = me(); if (!a) return;
     var r = a.role;
@@ -1240,19 +1199,21 @@ function bmMain(REAL){
       ? 'Semua Owner dan Admin bisa melihat semua data. Izin di bawah hanya membatasi siapa yang boleh mengubah, menghapus, dan mengelola. Dev adalah role sendiri: boleh semua kecuali Kelola Admin, ditambah Alat Developer. Hak Owner selalu penuh. Perubahan langsung berlaku.'
       : 'Anda bisa melihat semua data. Ini yang boleh Anda lakukan sebagai ' + (a ? roleLabel(a) : 'Admin') + '. Hanya Owner yang bisa mengubahnya.';
     $('btnReset').style.display = isOwner ? 'block' : 'none';
+    var G = [['Owner', 'Pemilik sistem. Izin penuh, mengelola akun admin, dan bisa menyerahkan peran Owner ke orang lain.'], ['Admin 1, Admin 2, dst.', 'Pencatat harian. Bisa melihat semua data; yang boleh diubah, dihapus, dipulihkan, dan diekspor diatur di tabel di bawah.'], ['Dev', 'Perawatan teknis. Izin penuh kecuali mengelola admin, ditambah Alat Developer. Izinnya tetap dan tidak bisa diubah.']];
+    $('roleGuide').innerHTML = G.map(function(g){ return '<div class="perm"><p>' + g[0] + '<small>' + g[1] + '</small></p></div>'; }).join('');
     var nxt = S.roles.length ? parseInt(S.roles[S.roles.length - 1].slice(5), 10) + 1 : 1;
     $('btnAddRole').style.display = isOwner && nxt <= 9 ? 'block' : 'none';
     $('btnAddRole').textContent = 'Tambah role Admin ' + nxt;
     var emptyR = S.roles.filter(function(x){ return parseInt(x.slice(5), 10) > 2 && !S.admins.some(function(m){ return m.role === x; }); });
-    $('roleDelWrap').innerHTML = isOwner ? emptyR.map(function(x){ return '<button class="btn ghost" data-delrole="' + x + '" style="margin-top:8px">Hapus role ' + RL(x) + ' (belum dipakai)</button>'; }).join('') : '';
+    $('roleDelWrap').innerHTML = isOwner ? emptyR.map(function(x){ return '<button class="btn ghost" data-delrole="' + x + '" style="margin:10px 0 0">Hapus ' + RL(x) + ' (tidak ada akun yang memakai)</button>'; }).join('') : '';
     if (isOwner) {
-      var cols = ['owner'].concat(S.roles);
-      var h = '<div class="mx" style="grid-template-columns:1fr repeat(' + cols.length + ',46px)"><div class="h l">Fitur</div>' + cols.map(function(c){ return '<div class="h">' + RL(c).replace(' ', '&nbsp;') + '</div>'; }).join('');
+      var cols = ['owner'].concat(S.roles, ['dev']), cw = cols.length > 4 ? 40 : 46;
+      var h = '<div class="mx" style="grid-template-columns:1fr repeat(' + cols.length + ',' + cw + 'px)"><div class="h l">Fitur</div>' + cols.map(function(c){ var em = emptyR.indexOf(c) >= 0; return '<div class="h">' + RL(c).replace(' ', '<br>') + (em ? '<br><span style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--warn,#e0a030)">kosong</span>' : '') + '</div>'; }).join('');
       FEATURES.forEach(function(f){
         h += '<div class="n">' + f.t + '<small>' + f.s + '</small></div>';
         cols.forEach(function(c){
-          var on = !!(S.perms[c] && S.perms[c][f.k]), fixed = c === 'owner' || f.k === 'role';
-          h += '<div class="c"><button class="sw' + (on ? ' on' : '') + (c === 'owner' ? ' fixed' : '') + '" ' + (fixed ? 'disabled' : '') + ' data-r="' + c + '" data-k="' + f.k + '" aria-pressed="' + on + '"></button></div>';
+          var on = !!(S.perms[c] && S.perms[c][f.k]), fixed = c === 'owner' || c === 'dev' || f.k === 'role';
+          h += '<div class="c"><button class="sw' + (on ? ' on' : '') + (c === 'owner' || c === 'dev' ? ' fixed' : '') + '" ' + (fixed ? 'disabled' : '') + ' data-r="' + c + '" data-k="' + f.k + '" aria-pressed="' + on + '"></button></div>';
         });
       });
       $('aksesCard').innerHTML = h + '</div>';
@@ -1260,7 +1221,8 @@ function bmMain(REAL){
         var tag = m.dev ? ' <span class="devtag">DEV</span>' : '';
         return '<button class="team' + (m.active ? '' : ' off') + '" data-id="' + esc(m.id) + '" style="width:100%;text-align:left">' + miniHtml(m) + '<div style="min-width:0"><p>' + uu(m.name) + tag + '</p><small style="word-break:break-all">' + uu(m.mail) + '</small></div><span class="tag ' + (m.active ? 'y' : 'n') + '" style="margin-left:auto">' + (m.active ? esc(roleLabel(m)) : 'Nonaktif') + '</span></button>';
       }).join('') + '</div><button class="btn ghost" id="admAdd">Tambah admin</button>' +
-      '<p class="hint" style="margin-top:12px">Ketuk akun untuk mengubah role (Admin 1, Admin 2, dan seterusnya, atau Dev) atau menonaktifkannya. Peran Owner bisa diserahkan ke akun lain lewat tombol "Jadikan Owner". Selalu ada minimal satu Owner aktif.</p>';
+      '<p class="hint" style="margin-top:12px">Ketuk akun untuk mengubah role (Admin 1, Admin 2, dan seterusnya, atau Dev) atau menonaktifkannya. Selalu ada minimal satu Owner aktif.</p>' +
+      '<div class="sec">Serah terima Owner</div><div class="card" style="padding:6px 18px"><div class="perm"><p>1. Tambah akun pengganti<small>Tombol "Tambah admin", isi nama, email, dan password sementara.</small></p></div><div class="perm"><p>2. Jadikan Owner<small>Ketuk akun pengganti, lalu tombol "Jadikan Owner". Akun Anda otomatis turun jadi Admin 1.</small></p></div><div class="perm"><p>3. Rapikan akun lama<small>Nonaktifkan atau hapus akun yang tidak dipakai lagi.</small></p></div></div>';
     } else {
       $('aksesCard').innerHTML = FEATURES.map(function(f){
         var on = can(f.k);
@@ -1297,7 +1259,6 @@ function bmMain(REAL){
   }
   var CHEV = '<svg class="i chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
 
-  /* ================= FITUR OWNER ================= */
   var FEAT_NAME = {}; FEATURES.forEach(function(x){ FEAT_NAME[x.k] = x.t; });
   function renderWeek(){
     if (getRole() !== 'owner') { $('weekWrap').innerHTML = ''; return; }
@@ -1319,7 +1280,6 @@ function bmMain(REAL){
       return '<div class="ph"><b>' + who + '</b> ' + what + ' izin <b>' + esc(RL(x.role)) + '</b>: ' + esc(FEAT_NAME[x.feature] || x.feature) + '<br>' + tx(x.old_allowed) + ' → ' + tx(x.new_allowed) + '<small>' + esc(fmtT(x.at)) + '</small></div>';
     }).join('') : '<div class="empty">Belum ada perubahan izin yang tercatat.</div>';
   }
-  /* keluarkan satu perangkat tertentu (Owner) */
   function kickBtn(l, isMe){
     if (getRole() !== 'owner' || isMe || l.out) return '';
     return '<div class="rw"><b></b><span><button type="button" class="mini-btn dg" data-kick="' + esc(l.id) + '">Keluarkan perangkat ini</button></span></div>';
@@ -1333,7 +1293,6 @@ function bmMain(REAL){
     });
   });
 
-  /* ================= ALAT DEVELOPER ================= */
   function backupState(){
     var last = S.settings && S.settings.backup_last, it = S.settings && S.settings.backup_interval;
     var days = it && it.value && +it.value.days || 7;
@@ -1591,7 +1550,6 @@ function bmMain(REAL){
     $('teamDevList').innerHTML = tl.map(function(l){ return devItem({ l: l, n: l.d, s: '', me: false }, nameOfId(l.a)); }).join('');
     $('btnAll').style.display = 'block';
   }
-  /* email disembunyikan secara bawaan; ikon mata menampilkan/menyembunyikan */
   var mailShown = false;
   var EYE_ON = '<svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   var EYE_OFF = '<svg class="i" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4M6.6 6.7C3.7 8.5 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
@@ -1617,7 +1575,6 @@ function bmMain(REAL){
   }
   function renderAll(){ renderBadge(); renderHome(); renderAkun(); renderMail(); renderLog(); renderAkses(); renderSec(); renderWeek(); renderPermHist(); }
 
-  /* ---------- tab ---------- */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('#nav > .tab-btn'));
   tabs.forEach(function(t){
     t.addEventListener('click', function(){
@@ -1629,13 +1586,23 @@ function bmMain(REAL){
   });
   function goTab(name){ var t = tabs.filter(function(x){ return x.getAttribute('data-tab') === name; })[0]; if (t) t.click(); }
 
-  /* ---------- aksi ---------- */
+  function goShop(){
+    var ok = false, skip = 0;
+    try { ok = localStorage.getItem('bm-shop-ok') === '1'; skip = parseInt(localStorage.getItem('bm-shop-skip') || '0', 10) || 0; } catch (e) {}
+    if (ok || (skip && Date.now() - skip < 7 * DAY)) { location.href = 'dashboard-shop.html'; return; }
+    $('dTitle').textContent = 'Buka BM Warung'; $('dText').textContent = 'Aplikasi ini bisa dipasang terpisah di layar utama, atau dibuka langsung di sini.';
+    $('dNo').style.display = ''; $('dNo').textContent = 'Pasang aplikasi'; $('dYes').textContent = 'Buka langsung';
+    $('ov').classList.add('on');
+    function done(){ $('ov').classList.remove('on'); $('dNo').textContent = 'Batal'; $('dYes').textContent = 'OK'; }
+    $('dNo').onclick = function(){ done(); setTimeout(function(){ location.href = 'dashboard-shop.html?pasang=1'; }, 400); };
+    $('dYes').onclick = function(){ done(); try { localStorage.setItem('bm-shop-skip', String(Date.now())); } catch (e) {} setTimeout(function(){ location.href = 'dashboard-shop.html'; }, 400); };
+  }
   $('shortcuts').addEventListener('click', function(e){
     var b = e.target.closest('.short'); if (!b) return;
     if (b.getAttribute('data-a') === 'dash') return goDash();
     if (b.getAttribute('data-a') === 'recap') return goRecap();
     if (b.getAttribute('data-a') === 'jarvis') return goJv();
-    if (b.getAttribute('data-a') === 'warung') { location.href = 'dashboard-shop.html'; return; }
+    if (b.getAttribute('data-a') === 'warung') return goShop();
     if (b.getAttribute('data-a') === 'galeri') { location.href = 'galeri-bm.html'; return; }
     if (b.getAttribute('data-a') === 'settings') { renderSet(); return openPage('pgSet'); }
     if (b.getAttribute('data-a') === 'trash') { if (!can('pulih')) return toast('Tidak ada izin'); return openTrash(); }
@@ -1652,10 +1619,8 @@ function bmMain(REAL){
     var b = e.target.closest('.swc'); if (!b) return;
     draft.accent = b.getAttribute('data-c') || ''; dirty = true; paintDraft();
   });
-  /* ketuk foto = lihat (viewer); hanya ikon kamera yang membuka pemilih berkas */
   $('avAkun').addEventListener('click', function(e){ if (e.target.closest('.cam')) $('avFile').click(); });
   $('avDel').addEventListener('click', function(){ draft.avatar = ''; draft.newAv = false; draft.clear = true; draft.vid = ''; draft.vidNew = false; dirty = true; paintDraft(); });
-  /* foto: dipotong persegi & dikecilkan di perangkat (maks ±55 KB), tidak ada berkas asli yang diunggah */
   function shrink(file){
     return new Promise(function(res, rej){
       var url = URL.createObjectURL(file), img = new Image();
@@ -1697,7 +1662,6 @@ function bmMain(REAL){
     var n = $('inName').value.trim(), a = me(); if (!a) return;
     if (!n) return toast('Nama tidak boleh kosong');
     var bio = $('inBio').value.trim(), d = draft;
-    /* media: dibuang dari server bila dihapus ATAU digantikan (video → foto); ditimpa bila diganti dengan yang baru */
     var clearVid = !d.vid && !!d.ovid, clearBn = !d.bn && !!d.obn;
     var sendVid = d.vidNew && d.vid ? d.vid : null, sendBn = d.bnNew && d.bn ? d.bn : null;
     var mediaArgs = (clearVid || clearBn || sendVid || sendBn) ? { p_avatar_video: sendVid, p_clear_avatar_video: clearVid && !sendVid, p_banner: sendBn, p_clear_banner: clearBn && !sendBn } : null;
@@ -1781,7 +1745,6 @@ function bmMain(REAL){
     confirmBox('Keluar dari akun ini?', 'Anda perlu login lagi untuk membuka Profil dan Dashboard.', toLogin);
   });
 
-  /* ================= PENGUMUMAN ================= */
   function openPage(id){ $(id).classList.add('on'); document.body.classList.add('pgopen'); $(id).scrollTop = 0; }
   function closePage(id){ $(id).classList.remove('on'); if (!document.querySelector('.page.on')) document.body.classList.remove('pgopen'); }
   function closeAllPages(){ Array.prototype.forEach.call(document.querySelectorAll('.page.on'), function(p){ p.classList.remove('on'); }); document.body.classList.remove('pgopen'); }
@@ -2003,7 +1966,6 @@ function bmMain(REAL){
     fix:    { t: 'Perbaikan', cls: 'k-fx', ic: '<path d="M5 12.5l4.5 4.5L19 7.5"/>' },
     info:   { t: 'Info',      cls: 'k-in', ic: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>' }
   };
-  /* Popup ala iklan browser: tombol X di pojok. mode: live (pratinjau di form) | preview (layar penuh) */
   function annPopupHtml(a, mode){
     var k = kindOf(a.kind);
     var act = mode === 'preview' ? 'data-act="closeprev"' : 'tabindex="-1" style="pointer-events:none"';
@@ -2023,7 +1985,6 @@ function bmMain(REAL){
     renderInfo(); openPage('pgInfo');
   });
 
-  /* --- formulir pengumuman --- */
   function newForm(){ return { id: null, kind: 'update', title: '', msg: '', ver: '', targets: ['Owner', 'Admin'], exp: 0, at: '' }; }
   var f = newForm();
   function fAsAnn(){ return { id: 'x', kind: f.kind, title: f.title.trim(), msg: f.msg.trim(), ver: f.ver.trim(), targets: f.targets }; }
@@ -2126,7 +2087,6 @@ function bmMain(REAL){
     }
   });
 
-  /* ================= KELOLA ADMIN (khusus Owner) ================= */
   var admEdit = null, admRole = 'admin1';
   function ownersCount(){ return S.admins.filter(function(a){ return a.role === 'owner' && a.active; }).length; }
   function renderAdmSheet(){
@@ -2204,7 +2164,6 @@ function bmMain(REAL){
     }); return; }
   });
 
-  /* --- Info Sistem (khusus akun dengan akses Developer) --- */
   function infoRows(){
     var a = me();
     var aktif = S.ann.filter(function(x){ return annStatus(x) === 'Aktif'; }).length;
@@ -2223,7 +2182,6 @@ function bmMain(REAL){
     var t = 'BM-TECH Profil — info sistem\n' + infoRows().map(function(x){ return x[0] + ': ' + x[1]; }).join('\n');
     try { navigator.clipboard.writeText(t).then(function(){ toast('Ringkasan disalin'); }, function(){ toast('Gagal menyalin'); }); } catch (e) { toast('Gagal menyalin'); }
   });
-  /* ================= MAHKOTA, KOMPRESI MEDIA, VIEWER KACA, PROFIL TIM ================= */
   var CROWN_TITLE = { owner: 'Owner', admin1: 'Admin 1', admin2: 'Admin 2' };
   function crk(r){ return r === 'owner' || r === 'admin1' || r === 'admin2' ? r : r === 'dev' ? 'admin1' : (ROLE_RE.test(String(r || '')) ? 'admin3' : 'admin2'); }
   function crownSvg(role){
@@ -2236,7 +2194,6 @@ function bmMain(REAL){
   function crownHtml(role){ return '<span class="crown" title="' + RL(role) + '">' + crownSvg(role) + '</span>'; }
   function badgeHtml(a){ return '<span class="crown-i">' + crownSvg(a.role) + '</span><span>' + esc(roleLabel(a)) + '</span>'; }
 
-  /* data dari server divalidasi sebelum dipakai sebagai src */
   function okVid(s){ return typeof s === 'string' && s.length < 260000 && /^data:video\/(webm|mp4);base64,[A-Za-z0-9+\/=]+$/.test(s) ? s : ''; }
   function okBn(s){ return typeof s === 'string' && s.length < 470000 && /^data:(image\/(jpeg|png|webp)|video\/(webm|mp4));base64,[A-Za-z0-9+\/=]+$/.test(s) ? s : ''; }
   function kbOf(len){ return Math.round(len * 0.75 / 1024); }
@@ -2258,7 +2215,6 @@ function bmMain(REAL){
     el._d = data; el.innerHTML = '';
     if (data) el.appendChild(mediaNode(data));
   }
-  /* media milik akun lain dimuat sesuai kebutuhan, dibuang tiap refresh */
   function getMedia(id){
     if (S.media[id]) return Promise.resolve(S.media[id]);
     return Promise.resolve(REAL.c.from('admin_roles').select('avatar_video,banner').eq('email', id).limit(1)).then(function(r){
@@ -2268,7 +2224,6 @@ function bmMain(REAL){
     }, function(){ return { avatar_video: '', banner: '' }; });
   }
 
-  /* ---------- kompresi di perangkat (tidak ada berkas asli yang diunggah) ---------- */
   var BN_IMG = [[640, 240, .8], [640, 240, .65], [480, 180, .6], [400, 150, .55], [320, 120, .5]];
   var BN_IMG_MAX = 120000;
   function isImgFile(f){ return /^image\//.test(f.type); }
@@ -2277,7 +2232,6 @@ function bmMain(REAL){
   function busyPct(p){ $('busyP').textContent = Math.round(Math.max(0, Math.min(1, p)) * 100) + '%'; }
   function busyOff(){ $('ovBusy').classList.remove('on'); }
 
-  /* gambar: potong tengah rasio w:h, turunkan kualitas/ukuran bertahap sampai muat batas */
   function imgCover(file, ladder, maxLen){
     return new Promise(function(res, rej){
       var url = URL.createObjectURL(file), img = new Image();
@@ -2299,7 +2253,6 @@ function bmMain(REAL){
     });
   }
 
-  /* ---------- viewer foto/video (Liquid Glass) ---------- */
   var LB = { open: false, from: null, pushed: false, tm: 0, uid: '', t: null, kind: '' };
   function lbRadius(kind){ return kind === 'avatar' ? '36px' : '24px'; }
   function inView(r){ return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth; }
@@ -2371,7 +2324,6 @@ function bmMain(REAL){
       if (LB.open && LB.uid === uid && m.avatar_video) { var md = $('lbMedia'); md.innerHTML = ''; md.appendChild(mediaNode(m.avatar_video, a.avatar)); }
     });
   }
-  /* capture: semua gambar profil yang punya data-view membuka viewer, dan tidak memicu aksi baris di bawahnya */
   document.addEventListener('click', function(e){
     var el = e.target.closest && e.target.closest('[data-view]');
     if (!el || LB.open) return;
@@ -2385,7 +2337,6 @@ function bmMain(REAL){
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && LB.open) closeLB(); });
   window.addEventListener('popstate', function(){ if (LB.open) { LB.pushed = false; closeLB(true); } });
 
-  /* ---------- profil anggota tim (khusus Owner) ---------- */
   var profId = null;
   function openProfile(id){
     if (getRole() !== 'owner') return;
@@ -2430,7 +2381,6 @@ function bmMain(REAL){
 }
 
 (async function(){
-  /* Pengaman halaman: tanpa sesi admin yang aktif, langsung ke halaman login. Setelah lolos, login dicatat lalu Profil dimuat. */
   var boot = document.getElementById('boot'), box = document.getElementById('bootBox'), msg = document.getElementById('bootMsg');
   var btns = document.getElementById('bootBtns'), retry = document.getElementById('bootRetry'), back = document.getElementById('bootBack');
   function wt(p, ms){ return Promise.race([p, new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, ms); })]); }
