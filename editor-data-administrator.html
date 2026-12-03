@@ -2940,8 +2940,27 @@
     const v = document.getElementById('inputWaktuCustom').value, d = v ? new Date(v) : null;
     return d && !isNaN(d.getTime()) ? d : null;
   }
+  function anchorDay(){
+    const m = String(noteTitle || '').match(/^\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+    if (!m) return null;
+    let y = parseInt(m[3], 10); if (y < 100) y += 2000;
+    const d = new Date(y, parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function autoAt(){
+    if (customTimeOn()) return null;
+    const a = anchorDay();
+    if (!a) return null;
+    const now = new Date();
+    if (a.getTime() >= new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) return null;
+    let d = new Date(a.getFullYear(), a.getMonth(), a.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
+    let last = 0;
+    records.forEach(r => { if (isSameDay(r.created_at, d)) last = Math.max(last, new Date(r.created_at).getTime()); });
+    if (last >= d.getTime()) d = new Date(Math.min(last + 60000, new Date(a.getFullYear(), a.getMonth(), a.getDate(), 23, 59, 59).getTime()));
+    return d;
+  }
   function updateAddPreviewNo(){
-    const d = customTimeOn() ? chosenCustomDate() : null;
+    const d = customTimeOn() ? chosenCustomDate() : autoAt();
     const n = d ? records.filter(r => new Date(r.created_at) <= d).length + 1 : records.length + 1;
     document.getElementById('addPreviewNo').textContent = pad3(n);
   }
@@ -2961,8 +2980,10 @@
   function prepareAddForm(){
     const now = new Date();
     document.getElementById('addPreviewNo').textContent = pad3(records.length + 1);
-    document.getElementById('addPreviewTanggal').textContent = fmtTanggal(now);
-    document.getElementById('addPreviewWaktu').textContent = fmtWaktu(now);
+    const ikut = autoAt(), tampil = ikut || now;
+    document.getElementById('addPreviewTanggal').textContent = fmtTanggal(tampil);
+    document.getElementById('addPreviewWaktu').textContent = fmtWaktu(tampil);
+    document.querySelectorAll('#fldTanggalAuto .auto-tag, #fldWaktuAuto .auto-tag').forEach(t => { t.textContent = ikut ? 'Ikut data' : 'Auto'; });
     document.getElementById('inputWaktuCustom').value = '';
     applyCustomTimeUI();
     document.getElementById('inputPJ').value = '';
@@ -3260,6 +3281,61 @@
   setupKeluarStokAuto('inputBarangKeluar', 'inputStokBarang', 'inputKeterangan');
   setupKeluarStokAuto('detKeluarEdit', 'detStokEdit', 'detKetEdit');
 
+  function sisaBarang(masukVal, xVal){
+    const toks = v => {
+      const out = [];
+      splitList(v).forEach(t => {
+        if (isDateToken(t)) return;
+        const m = t.match(JUMLAH_RE_1) || t.match(JUMLAH_RE_2);
+        const n = m ? parseInt(m[2], 10) : 0, name = m ? m[1].replace(/[\s\-:]+$/, '').trim() : '';
+        if (name && n >= 1 && n <= 50) for (let i = 0; i < n; i++) out.push(name); else out.push(t);
+      });
+      return out;
+    };
+    const M = toks(masukVal), X = toks(xVal);
+    if (!M.length || !X.length) return null;
+    const cnt = {};
+    X.forEach(t => { const k = itemKey(t); if (k) cnt[k] = (cnt[k] || 0) + 1; });
+    let cocok = 0;
+    const sisa = [];
+    M.forEach(t => { const k = itemKey(t); if (k && cnt[k] > 0) { cnt[k]--; cocok++; } else sisa.push(stripCentang(t)); });
+    return cocok ? sisa.join(', ') : null;
+  }
+  function setupBarangOtomatis(masukId, keluarId, stokId){
+    const masukEl = document.getElementById(masukId), keluarEl = document.getElementById(keluarId), stokEl = document.getElementById(stokId);
+    if (!masukEl || !keluarEl || !stokEl) return;
+    const polos = (el) => !String(el.value || '').trim() || sameLabel(el.value, LABEL_BJ) || sameLabel(el.value, LABEL_TIDAK_ADA);
+    const bebas = (el) => !String(el.value || '').trim() || el.dataset.auto === '1';
+    const isi = (el, v) => {
+      if (el.value === v) return;
+      el.value = v; el.dataset.auto = '1';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      autoGrow(el);
+    };
+    const dariKeluar = () => {
+      if (polos(keluarEl) || !bebas(stokEl)) return;
+      const r = sisaBarang(masukEl.value, keluarEl.value);
+      if (r === null) return;
+      isi(stokEl, r || LABEL_TIDAK_ADA);
+    };
+    const dariStok = () => {
+      if (polos(stokEl) || !bebas(keluarEl)) return;
+      const r = sisaBarang(masukEl.value, stokEl.value);
+      if (r === null || r === '') return;
+      isi(keluarEl, r);
+    };
+    keluarEl.addEventListener('input', (e) => { if (e.isTrusted) { delete keluarEl.dataset.auto; dariKeluar(); } });
+    stokEl.addEventListener('input', (e) => { if (e.isTrusted) { delete stokEl.dataset.auto; dariStok(); } });
+    const dariMasuk = () => {
+      if (!polos(keluarEl) && keluarEl.dataset.auto !== '1') dariKeluar();
+      else if (!polos(stokEl) && stokEl.dataset.auto !== '1') dariStok();
+    };
+    masukEl.addEventListener('input', (e) => { if (e.isTrusted) dariMasuk(); });
+    masukEl.addEventListener('blur', dariMasuk);
+  }
+  setupBarangOtomatis('inputBarang', 'inputBarangKeluar', 'inputStokBarang');
+  setupBarangOtomatis('detBarangEdit', 'detKeluarEdit', 'detStokEdit');
+
   document.getElementById('inputHarga').addEventListener('input', (e) => { e.target.value = formatHargaLive(e.target.value); });
 
   document.getElementById('btnBukaKonfirmasi').addEventListener('click', () => {
@@ -3293,8 +3369,11 @@
       d.setSeconds(now.getSeconds(), now.getMilliseconds());
       if (d.getTime() > now.getTime()) d.setTime(now.getTime());
       pendingCustomAt = d.toISOString(); now = d;
+    } else {
+      const ikut = autoAt();
+      if (ikut) { pendingCustomAt = ikut.toISOString(); now = ikut; }
     }
-    document.getElementById('cfNo').textContent = pad3((customTimeOn() ? records.filter(r => new Date(r.created_at) <= now).length : records.length) + 1);
+    document.getElementById('cfNo').textContent = pad3((pendingCustomAt ? records.filter(r => new Date(r.created_at) <= now).length : records.length) + 1);
     document.getElementById('cfTanggal').textContent = fmtTanggal(now);
     document.getElementById('cfWaktu').textContent = fmtWaktu(now);
     document.getElementById('cfPJ').textContent = pj;

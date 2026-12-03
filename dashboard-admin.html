@@ -774,6 +774,7 @@
   .folder-month-list { display: flex; flex-direction: column; gap: 2px; padding: 2px 0 4px 14px; }
   .folder-item.acc-open .folder-count { color: var(--accent-yellow); }
   .folder-item .folder-count { transition: color .2s ease; }
+  html.acc-anim .header-btn, html.acc-anim .search-pill, html.acc-anim .btn-compose-pencil, html.acc-anim .segmented-tabs, html.acc-anim .segmented-tabs::before, html.acc-anim .header::before, html.acc-anim .note-card.liquid-glass, html.acc-anim .note-checkbox { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .folder-item.acc-tap { animation: accTap .32s cubic-bezier(.34,1.56,.64,1); }
   @keyframes accTap { 0% { transform: scale(1); } 40% { transform: scale(.965); } 100% { transform: scale(1); } }
   @keyframes folderAccIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
@@ -3772,8 +3773,15 @@
     target = Math.max(0, target);
     if (target !== vTop) accScrollTo(box, target);
   }
+  let accFxT = 0;
+  function accFx(ms) {
+    document.documentElement.classList.add('acc-anim');
+    clearTimeout(accFxT);
+    accFxT = setTimeout(() => document.documentElement.classList.remove('acc-anim'), ms);
+  }
   function accGrow(el, h0, headEl, fadeKids) {
     if (!el) return;
+    accFx(ACC_MS + 360);
     const h1 = el.getBoundingClientRect().height;
     accEnsureVisible(headEl, h1);
     if (!el.animate) return;
@@ -3790,6 +3798,7 @@
   function accShrink(el) {
     return new Promise(res => {
       if (!el || !el.animate) return res();
+      accFx(600);
       const h = el.getBoundingClientRect().height;
       el.style.overflow = 'hidden';
       const a = el.animate([{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 220, easing: ACC_EASE, fill: 'forwards' });
@@ -3857,7 +3866,16 @@
       ({ data: rawYearData, error } = await supabaseClient.from('notes').select('id, title, content, created_at').eq('folder_id', catId));
     }
     const vfForYears = isPjId(catId) ? vfParse(catId) : null;
-    const data = vfForYears ? (rawYearData || []).filter(n => noteHasVf(n, vfForYears)) : rawYearData;
+    const slice = () => new Promise(r => setTimeout(r, 0));
+    let tk = performance.now();
+    let data = rawYearData;
+    if (vfForYears) {
+      data = [];
+      for (const n of (rawYearData || [])) {
+        if (noteHasVf(n, vfForYears)) data.push(n);
+        if (performance.now() - tk > 8) { await slice(); tk = performance.now(); }
+      }
+    }
 
     if (error) {
       console.error('Gagal memuat tahun/bulan folder:', error.message);
@@ -3866,15 +3884,17 @@
     }
 
     const map = {};
-    (data || []).forEach(row => {
+    for (const row of (data || [])) {
       const rawDate = getNoteEffectiveDate(row);
-      if (!rawDate || isNaN(rawDate)) return;
-      const d = vfForYears ? getWeekAnchorThursday(rawDate) : rawDate;
-      const y = d.getFullYear();
-      const m = d.getMonth() + 1;
-      if (!map[y]) map[y] = new Set();
-      map[y].add(m);
-    });
+      if (rawDate && !isNaN(rawDate)) {
+        const d = vfForYears ? getWeekAnchorThursday(rawDate) : rawDate;
+        const y = d.getFullYear();
+        const m = d.getMonth() + 1;
+        if (!map[y]) map[y] = new Set();
+        map[y].add(m);
+      }
+      if (performance.now() - tk > 8) { await slice(); tk = performance.now(); }
+    }
 
     const years = Object.keys(map).map(Number).sort((a, b) => b - a);
     const monthsByYear = {};
