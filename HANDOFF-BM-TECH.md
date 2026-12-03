@@ -453,3 +453,9 @@ Satu software, beberapa aplikasi, satu database Supabase (project id `zgzmbneqqz
 - Penyimpanan: tabel app_settings, kunci pj_names, customer_names, tarif_jasa (jsonb array). Policy insert/update app_settings hanya untuk is_admin() dan hanya tiga kunci itu (sudah dijalankan). Tarif jasa: {id, nama, harga, jenis: barang|murni}.
 - dashboard-admin.html dan analisa.html: PJ_NAMES dan CUSTOMER_NAMES kini dimuat dari app_settings (cache localStorage bm-people, bawaan Amin/BM/Mail/Kuswanto/Yono dan Puji Bengkel bila kosong). Folder baru muncul otomatis di Akun Karyawan atau Data Customer; isinya catatan yang kolom PJ atau Customer-nya memuat nama itu.
 - Nama karyawan tidak boleh memuat koma, &, / atau kata "x" karena Analisa memecah PJ gabungan dengan pemisah itu.
+
+## §47 Daftar Harga di Dashboard Shop (sw v94)
+- data-karyawan-customer.html dipangkas jadi dua tab (Karyawan, Customer): tab Tarif Jasa, tombol Ekspor PDF dan pustaka jsPDF dibuang dari halaman ini.
+- dashboard-shop.html: menu baru Daftar harga (Lainnya > Barang, aksi hg). Menampilkan jasa dan barang aktif, filter Semua/Jasa/Barang, pencarian, tambah/ubah/hapus jasa (hapus hanya isAdm), ekspor PDF memakai pdfSave bawaan Shop. Barang tanpa harga jual ditandai Kosong.
+- Data jasa tetap di app_settings kunci tarif_jasa (item {id,nama,harga,jenis:'barang'|'murni'}), cache localStorage bm-tarif-jasa. Policy baru app_settings_select/insert/update_tarif_kasir: hanya kunci tarif_jasa dan shop_boleh() (admin atau kasir). Sudah dijalankan.
+- bm-shop-sync.js: BMShopSync.db() mengembalikan klien Supabase yang sama.

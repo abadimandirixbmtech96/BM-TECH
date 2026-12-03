@@ -399,6 +399,7 @@
 
   window.BMShopSync = {
     version: 'shop-sync-v3-2026-11-12',
+    db: function () { return client; },
     peek: async function () {
       if (!client || !userId || mode === 'offline') return null;
       try {

@@ -730,7 +730,8 @@ function vMore(){return '<p class="date">Laporan, data, dan pengaturan.</p>'
   +mrow('Barang terlaris','Urutan barang yang paling banyak terjual','sale','rep','data-v="top"')
   +mrow('Stok masuk','Barang baru masuk per tanggal, bisa diekspor','buy','rep','data-v="buy"'))
  +'<h4>Barang</h4>'+grp(
-  mrow('Jenis barang',(KORD.length-KBASE.length)+' jenis kustom. Tambah, impor ulang, kosongkan','box','kman','')
+  mrow('Daftar harga','Harga jasa dan barang, bisa dicari dan diekspor PDF','sale','hg','')
+  +mrow('Jenis barang',(KORD.length-KBASE.length)+' jenis kustom. Tambah, impor ulang, kosongkan','box','kman','')
   +mrow('Impor barang','Dari file Excel, CSV, PDF, atau foto','up','imp','')
   +mrow('Isi stok cepat','Scan terus-menerus, kamera tetap terbuka','scan','qk','')
   +mrow('Isi stok','Catat jumlah stok barang','edit','stk',''))
@@ -750,6 +751,46 @@ function pgRepSales(){const S=stats(RP),avg=S.cnt?S.om/S.cnt:0;
  +'<h4>Per hari</h4>'+(S.days.length?grp(S.days.slice(0,14).map(d=>'<div class="r"><b>'+fmtLong(d[0])+'</b><b>'+rp(d[1])+'</b></div>').join('')):'<p class="em">Belum ada penjualan pada periode ini.</p>'))}
 function pgRepTop(){const S=stats(RP);
  return pgh('Barang terlaris',repChips()+'<div style="height:12px"></div>'+(S.top.length?grp(S.top.slice(0,15).map((t,i)=>'<div class="r"><div><b>'+(i+1)+'. '+esc(t.name)+'</b><small>Terjual '+num(t.q)+' '+esc(t.unit)+'</small></div><b>'+rp(t.v)+'</b></div>').join('')):'<p class="em">Belum ada penjualan pada periode ini.</p>'))}
+const HG={t:'all',q:''},HJ={id:'',jenis:'barang'},JK='bm-tarif-jasa';
+let JS=(()=>{try{const a=JSON.parse(localStorage.getItem(JK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}})();
+const jdb=()=>window.BMShopSync&&BMShopSync.db?BMShopSync.db():null;
+const jset=a=>{JS=a;try{localStorage.setItem(JK,JSON.stringify(a))}catch(e){}};
+async function jasaLoad(){const c=jdb();if(!c)return;try{const r=await c.from('app_settings').select('value').eq('key','tarif_jasa').maybeSingle();if(r.error)return;jset(r.data&&Array.isArray(r.data.value)?r.data.value:[]);refresh()}catch(e){}}
+async function jasaMut(fn){const c=jdb();if(!c)throw new Error('Belum terhubung ke database');const r=await c.from('app_settings').select('value').eq('key','tarif_jasa').maybeSingle();if(r.error)throw r.error;
+ const nx=fn(r.data&&Array.isArray(r.data.value)?r.data.value.slice():[]),w=await c.from('app_settings').upsert({key:'tarif_jasa',value:nx,updated_at:new Date().toISOString()},{onConflict:'key'});if(w.error)throw w.error;jset(nx)}
+const jJenis=j=>j==='murni'?'Jasa saja':'Jasa + barang';
+function hgData(){const s=HG.q.trim().toLowerCase(),has=x=>!s||x.toLowerCase().includes(s);
+ const js=HG.t==='barang'?[]:JS.filter(x=>has(x.nama+' '+jJenis(x.jenis)+' '+x.harga)).sort((a,b)=>String(a.nama).localeCompare(String(b.nama),'id'));
+ const bs=HG.t==='jasa'?[]:D.items.filter(x=>!x.arch&&has(x.name+' '+(x.cat||'')+' '+KS[kindOf(x)]+' '+(x.pc||'')+' '+(x.codes||[]).join(' '))).sort((a,b)=>KORD.indexOf(kindOf(a))-KORD.indexOf(kindOf(b))||a.name.localeCompare(b.name,'id'));
+ return{js,bs}}
+function hgList(){const d=hgData();if(!d.js.length&&!d.bs.length)return '<p class="em">'+(HG.q?'Tidak ada yang cocok.':'Belum ada data harga.')+'</p>';
+ const sep=(t,n)=>'<div class="dsep"><b>'+t+'</b><span>'+num(n)+'</span></div>';
+ return (d.js.length?sep('Jasa',d.js.length)+grp(d.js.map(x=>'<div class="r" data-a="hgj" data-id="'+esc(x.id)+'"><div><b>'+esc(x.nama)+'</b><small>'+jJenis(x.jenis)+'</small></div><div class="rt"><b>'+rp(x.harga)+'</b></div></div>').join('')):'')
+ +(d.bs.length?sep('Barang',d.bs.length)+grp(d.bs.map(x=>'<div class="r" data-a="ei" data-id="'+x.id+'"><div><b>'+esc(x.name)+'</b><small>'+esc(KL[kindOf(x)])+'</small></div><div class="rt"><b'+(x.sell>0?'':' class="lw"')+'>'+(x.sell>0?rp(x.sell):'Kosong')+'</b></div></div>').join('')):'')}
+function pgHarga(){return pgh('Daftar harga',chips([['all','Semua'],['jasa','Jasa'],['barang','Barang']],HG.t,'hgt').replace('class="chips"','class="chips flat"')
+ +'<input id="hgq" class="in" placeholder="Cari jasa atau barang" aria-label="Cari jasa atau barang" autocomplete="off" value="'+esc(HG.q)+'"><div id="hgl" style="margin-top:12px">'+hgList()+'</div>',
+ {foot:'<div class="two"><button class="bt sec" data-a="hgpdf">PDF</button><button class="bt" data-a="hgnew">'+ic('plus')+'Tambah jasa</button></div>'})}
+function pgJasa(id){const x=id?JS.find(z=>z.id===id):null;HJ.id=id||'';HJ.jenis=x?x.jenis:'barang';
+ return pgh(x?'Ubah jasa':'Tambah jasa','<div id="jsf">'+fT('nama','Nama jasa',x?x.nama:'',{ph:'Contoh: Jasa ganti oli'})
+ +'<label class="fld"><span class="lb">Harga jasa</span><input class="in" name="harga" data-fmt="money" inputmode="numeric" autocomplete="off" placeholder="0" value="'+(x?fmn(x.harga):'')+'"></label>'
+ +'<div class="lb" style="margin:4px 0 8px">Jenis</div>'+chips([['barang','Jasa + barang'],['murni','Jasa saja']],HJ.jenis,'hgjk').replace('class="chips"','class="chips flat"')
+ +(x&&isAdm()?'<button class="bt dg full" style="margin-top:18px" data-a="hgdel" data-id="'+esc(x.id)+'">Hapus jasa</button>':'')+'</div>',
+ {foot:'<button class="bt" style="width:100%" data-a="hgsave" data-enter="1">Simpan</button>'})}
+async function hgSave(){const v=vals(topPg()),nama=String(v.nama||'').trim().replace(/\s+/g,' '),harga=Math.round(pm(v.harga||''));
+ if(!nama)return bad('[name=nama]','Isi nama jasa');if(nama.length>50)return bad('[name=nama]','Nama jasa maksimal 50 huruf');
+ if(!(v.harga||'').trim())return bad('[name=harga]','Isi harga jasa');
+ const k=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+ if(JS.some(z=>z.id!==HJ.id&&k(z.nama)===k(nama)&&z.jenis===HJ.jenis))return bad('[name=nama]','Jasa itu sudah ada');
+ const id=HJ.id,jn=HJ.jenis;
+ try{await jasaMut(a=>id?a.map(z=>z.id===id?{id,nama,harga,jenis:jn}:z):a.concat({id:'j_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nama,harga,jenis:jn}));done('Tarif disimpan')}
+ catch(e){toast('Gagal menyimpan: '+(e.message||e))}}
+function hgDel(id){const x=JS.find(z=>z.id===id);if(!x)return;
+ ask({title:'Hapus jasa',msg:'"'+x.nama+'" dihapus dari daftar harga.',ok:'Hapus',danger:1},async()=>{try{await jasaMut(a=>a.filter(z=>z.id!==id));done('Jasa dihapus')}catch(e){toast('Gagal menghapus: '+(e.message||e))}})}
+function hgPdf(){const d=hgData(),r=[];
+ if(d.js.length){r.push({sep:'Jasa',rt:num(d.js.length)});d.js.forEach(x=>r.push([x.nama,jJenis(x.jenis),rp(x.harga)]))}
+ if(d.bs.length){r.push({sep:'Barang',rt:num(d.bs.length)});d.bs.forEach(x=>r.push([x.name,KL[kindOf(x)],x.sell>0?rp(x.sell):'-']))}
+ if(!r.length)return toast('Tidak ada data untuk diekspor');
+ pdfSave({name:'bm-daftar-harga-'+today()+'.pdf',title:'Daftar harga',sub:'Per '+fmtLong(today())+(HG.q?'  -  Pencarian: '+HG.q:''),cols:[{h:'Nama',w:300},{h:'Jenis',w:120},{h:'Harga',w:90,al:'r'}],rows:r})}
 const RCK='bm-rcv';
 const SM={p:'all',from:'',to:'',pg:1,s:'all',mode:false,sel:{}},DS={q:'',sel:{}},UHK='bm-uh',SMZ=10;
 const UH=(()=>{try{const o=JSON.parse(localStorage.getItem(UHK)||'null');return o&&Array.isArray(o.u)&&Array.isArray(o.r)?o:{u:[],r:[]}}catch(e){return{u:[],r:[]}}})();
@@ -1869,6 +1910,8 @@ const A={
  isave(){doSave(false)},
  rep(b){if(b.dataset.v==='buy'){SM.mode=false;SM.sel={}}const m={sales:pgRepSales,top:pgRepTop,buy:pgRepBuy};openPage(m[b.dataset.v],[],{live:true})},
  rper(b){RP=b.dataset.v;refresh()},
+ hg(){openPage(pgHarga,[],{live:true});jasaLoad()},hgt(b){HG.t=b.dataset.v;refresh()},hgj(b){openPage(pgJasa,[b.dataset.id])},hgnew(){openPage(pgJasa,[''])},
+ hgjk(b){HJ.jenis=b.dataset.v;b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b))},hgsave(){hgSave()},hgdel(b){hgDel(b.dataset.id)},hgpdf(){hgPdf()},
  smp(b){const v=b.dataset.v;if(v==='rng'&&!SM.from){SM.from=addDays(today(),-6);SM.to=today()}SM.p=v;SM.pg=1;SM.sel={};refresh()},
  sms(b){SM.s=b.dataset.v;SM.pg=1;SM.sel={};refresh()},
  smpg(b){SM.pg+=+b.dataset.d;refresh();const e=topPg()&&topPg().querySelector('.pb');if(e)e.scrollTop=0},
@@ -1975,6 +2018,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset)return;
  if(t.id==='skpt'){SKP.txt=t.value;return}
  if(t.id==='skq'){SK.q=t.value;const l=document.getElementById('skl');if(l)l.innerHTML=skList();return}
  if(t.dataset.sk!==undefined||t.dataset.sp!==undefined){const id=t.dataset.sk!==undefined?t.dataset.sk:t.dataset.sp,v=SK.v[id]||(SK.v[id]={});if(t.dataset.sk!==undefined){v.q=t.value;t.classList.toggle('ch',t.value!==''&&String(pq(t.value))!==String(cc().stock[id]||0))}else v.p=t.value;setT('skn',skCnt()+' barang');return}
+ if(t.id==='hgq'){HG.q=t.value;const l=document.getElementById('hgl');if(l)l.innerHTML=hgList();return}
  if(t.id==='dq'){DS.q=t.value;const l=document.getElementById('dsl');if(l)l.innerHTML=dsList();return}
  if(t.id==='q'){q=t.value;const l=document.getElementById('lst');if(l)l.innerHTML=itemsHtml()}
  else if(t.id.indexOf('nq-')===0){const k=t.id.slice(3);HF[k].q=t.value;HF[k].lim=30;const l=document.getElementById('nl-'+k);if(l)l.innerHTML=listNHtml(k)}

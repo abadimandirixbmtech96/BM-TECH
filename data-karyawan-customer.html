@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Karyawan, Customer & Tarif Jasa</title>
+<title>Karyawan & Customer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -35,20 +35,14 @@
   .acts{display:flex;gap:8px;margin-bottom:12px}
   .btn{flex:1;padding:14px;border:0;border-radius:var(--r);font-size:15px;font-weight:800;cursor:pointer}
   .btn.p{background:var(--accent);color:var(--on-accent)}
-  .btn.g{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
   .btn.d{background:rgba(194,68,68,.12);color:var(--danger)}
   .btn:disabled{opacity:.55}
-  .chips{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-  .chip{padding:8px 13px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--soft);font-size:13px;font-weight:700;cursor:pointer}
-  .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
   .row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:8px}
   .row .av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex-shrink:0}
   .row .nm{flex:1;min-width:0}
   .row .nm b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .row .nm small{display:block;color:var(--soft);font-size:12.5px;margin-top:2px}
-  .row .price{font-size:17px;font-weight:800;white-space:nowrap;text-align:right}
   .row .del{border:0;background:transparent;color:var(--danger);width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
-  .row.tap{cursor:pointer}
   .cnt{color:var(--soft);font-size:13px;margin:2px 2px 10px}
   .empty{padding:36px 16px;text-align:center;color:var(--soft);font-size:14px}
   .bg{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
@@ -60,9 +54,6 @@
   .sheet label{display:block;margin:12px 0 6px;font-size:13px;font-weight:700;color:var(--soft)}
   .sheet input[type=text]{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font-size:16px;outline:none}
   .sheet input[type=text]:focus{border-color:var(--accent)}
-  .seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
-  .seg button{flex:1;padding:11px 6px;border:0;border-radius:9px;background:transparent;color:var(--soft);font-size:13px;font-weight:700;cursor:pointer}
-  .seg button.on{background:var(--accent);color:var(--on-accent)}
   .err{display:none;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(194,68,68,.12);color:var(--danger);font-size:13.5px}
   .srow{display:flex;gap:8px;margin-top:16px}
   .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%) translateY(20px);max-width:88vw;padding:11px 16px;border-radius:999px;background:rgba(20,22,28,.95);color:#fff;font-size:13.5px;font-weight:600;opacity:0;transition:.2s;z-index:80;pointer-events:none;text-align:center}
@@ -72,33 +63,24 @@
 <script src="/bm-theme.js"></script>
 <script src="/bm-lang.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>(function(){try{var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=localStorage.getItem('bm-theme')==='light'?'#F6F1E7':'#15140F';}catch(e){}})();</script>
 </head>
 <body>
 <div class="top">
   <button class="back" id="btnBack" aria-label="Kembali">&#8249;</button>
-  <h2>Karyawan, Customer & Tarif</h2>
+  <h2>Karyawan & Customer</h2>
 </div>
 <main>
   <div class="tabs" id="tabs">
     <button type="button" data-t="pj" class="on">Karyawan</button>
     <button type="button" data-t="cu">Customer</button>
-    <button type="button" data-t="jasa">Tarif Jasa</button>
   </div>
   <div class="sw" id="sw">
     <input type="text" id="q" placeholder="Cari" autocomplete="off">
     <button type="button" class="x" id="qx" aria-label="Hapus teks"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-  <div class="chips" id="chips" style="display:none">
-    <button type="button" class="chip on" data-j="">Semua</button>
-    <button type="button" class="chip" data-j="barang">Jasa + barang</button>
-    <button type="button" class="chip" data-j="murni">Jasa saja</button>
-  </div>
   <div class="acts">
     <button type="button" class="btn p" id="btnAdd">+ Tambah Data</button>
-    <button type="button" class="btn g" id="btnPdf">Ekspor PDF</button>
   </div>
   <div class="cnt" id="cnt"></div>
   <div id="list"></div>
@@ -121,14 +103,12 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const rp = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
-  const uid = () => 'j_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-
-  const KEYS = { pj: 'pj_names', cu: 'customer_names', jasa: 'tarif_jasa' };
-  const DEF = { pj_names: ['Amin', 'BM', 'Mail', 'Kuswanto', 'Yono'], customer_names: ['Puji Bengkel'], tarif_jasa: [] };
-  const TITLE = { pj: 'Karyawan', cu: 'Customer', jasa: 'Tarif Jasa' };
+  
+  const KEYS = { pj: 'pj_names', cu: 'customer_names' };
+  const DEF = { pj_names: ['Amin', 'BM', 'Mail', 'Kuswanto', 'Yono'], customer_names: ['Puji Bengkel'] };
+  const TITLE = { pj: 'Karyawan', cu: 'Customer' };
   const COLORS = ['#4FB58A', '#5B9BE6', '#E2683C', '#8B5CF6', '#D6409F', '#0EA5A4', '#A0643A'];
-  let tab = 'pj', jenisF = '', data = { pj_names: [], customer_names: [], tarif_jasa: [] }, email = '', canDel = false, busy = false;
+  let tab = 'pj', data = { pj_names: [], customer_names: [] }, email = '', canDel = false, busy = false;
 
   function toast(t) {
     const el = $('toast'); el.textContent = t; el.classList.add('on');
@@ -175,11 +155,6 @@
 
   function items() {
     const q = norm($('q').value);
-    if (tab === 'jasa') {
-      return data.tarif_jasa
-        .filter(x => (!jenisF || x.jenis === jenisF) && (!q || norm(x.nama).includes(q) || String(x.harga).includes(q)))
-        .sort((a, b) => String(a.nama).localeCompare(String(b.nama), 'id'));
-    }
     return data[KEYS[tab]].filter(n => !q || norm(n).includes(q));
   }
 
@@ -187,17 +162,8 @@
 
   function render() {
     const list = items();
-    $('chips').style.display = tab === 'jasa' ? 'flex' : 'none';
-    $('cnt').textContent = list.length + ' ' + (tab === 'jasa' ? 'jasa' : 'nama');
+    $('cnt').textContent = list.length + ' ' + 'nama';
     if (!list.length) { $('list').innerHTML = '<div class="empty">' + ($('q').value ? 'Tidak ada hasil' : 'Belum ada data. Ketuk Tambah Data.') + '</div>'; return; }
-    if (tab === 'jasa') {
-      $('list').innerHTML = list.map(x => `
-        <div class="row tap" data-id="${esc(x.id)}">
-          <div class="nm"><b>${esc(x.nama)}</b><small>${x.jenis === 'murni' ? 'Jasa saja (tanpa barang)' : 'Jasa + barang'}</small></div>
-          <div class="price">${rp(x.harga)}</div>
-        </div>`).join('');
-      return;
-    }
     $('list').innerHTML = list.map(n => `
       <div class="row">
         <div class="av" style="background:${COLORS[Math.abs(norm(n).split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % COLORS.length]}">${esc(String(n).trim().charAt(0).toUpperCase())}</div>
@@ -262,98 +228,19 @@
     };
   }
 
-  function moneyFmt(el) {
-    const d = el.value.replace(/\D/g, '').slice(0, 12);
-    el.value = d ? Number(d).toLocaleString('id-ID') : '';
-  }
-
-  function openJasa(id) {
-    const cur = id ? data.tarif_jasa.find(x => x.id === id) : null;
-    let jenis = cur ? cur.jenis : 'barang';
-    openSheet(`<h3>${cur ? 'Ubah Tarif Jasa' : 'Tambah Tarif Jasa'}</h3><p>Harga jasa untuk dilihat cepat, misalnya jasa ganti oli atau jasa tanpa barang.</p>
-      <label>Nama jasa</label><input type="text" id="sName" maxlength="50" autocomplete="off" placeholder="Contoh: Jasa ganti oli" value="${esc(cur ? cur.nama : '')}">
-      <label>Harga jasa (Rp)</label><input type="text" id="sHarga" inputmode="numeric" autocomplete="off" placeholder="0" value="${cur ? Number(cur.harga).toLocaleString('id-ID') : ''}">
-      <label>Jenis</label>
-      <div class="seg" id="sJenis"><button type="button" data-v="barang">Jasa + barang</button><button type="button" data-v="murni">Jasa saja</button></div>
-      <div class="err" id="sErr"></div>
-      <div class="srow">${cur ? '<button type="button" class="btn d" id="sDel" style="flex:.6">Hapus</button>' : ''}<button type="button" class="btn g" id="sCancel">Batal</button><button type="button" class="btn p" id="sSave">Simpan</button></div>`);
-    const paint = () => $('sJenis').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === jenis));
-    paint();
-    $('sJenis').onclick = e => { const b = e.target.closest('button'); if (!b) return; jenis = b.dataset.v; paint(); };
-    $('sHarga').addEventListener('input', () => moneyFmt($('sHarga')));
-    $('sCancel').onclick = closeSheet;
-    if (!cur) setTimeout(() => $('sName').focus(), 250);
-    if (cur) $('sDel').onclick = async () => {
-      if (!canDel) return showErr('Tidak ada izin menghapus');
-      $('sDel').disabled = true;
-      try { await mutate('tarif_jasa', a => a.filter(x => x.id !== cur.id)); closeSheet(); render(); toast('Tarif dihapus'); }
-      catch (e) { $('sDel').disabled = false; showErr('Gagal menghapus: ' + (e.message || e)); }
-    };
-    $('sSave').onclick = async () => {
-      const nama = $('sName').value.trim().replace(/\s+/g, ' ');
-      const harga = parseInt($('sHarga').value.replace(/\D/g, ''), 10);
-      if (!nama) return showErr('Nama jasa wajib diisi');
-      if (!(harga >= 0)) return showErr('Harga jasa wajib diisi');
-      if (data.tarif_jasa.some(x => (!cur || x.id !== cur.id) && norm(x.nama) === norm(nama) && x.jenis === jenis)) return showErr('Jasa itu sudah ada');
-      $('sSave').disabled = true;
-      try {
-        await mutate('tarif_jasa', a => {
-          if (cur) return a.map(x => x.id === cur.id ? { id: x.id, nama, harga, jenis } : x);
-          return a.concat({ id: uid(), nama, harga, jenis });
-        });
-        closeSheet(); render(); toast('Tarif disimpan');
-      } catch (e) { $('sSave').disabled = false; showErr('Gagal menyimpan: ' + (e.message || e)); }
-    };
-  }
-
-  function exportPdf() {
-    if (!window.jspdf) { toast('Pembuat PDF belum termuat, coba lagi'); return; }
-    const list = items();
-    if (!list.length) { toast('Tidak ada data untuk diekspor'); return; }
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-    const now = new Date();
-    doc.setFontSize(16); doc.text('BM-TECH - ' + TITLE[tab], 40, 46);
-    doc.setFontSize(10); doc.setTextColor(110);
-    doc.text('Dicetak ' + now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), 40, 62);
-    let head, body, cols = {};
-    if (tab === 'jasa') {
-      head = [['No', 'Nama Jasa', 'Jenis', 'Harga']];
-      body = list.map((x, i) => [i + 1, x.nama, x.jenis === 'murni' ? 'Jasa saja' : 'Jasa + barang', rp(x.harga)]);
-      cols = { 0: { cellWidth: 36, halign: 'center' }, 3: { halign: 'right', cellWidth: 110 } };
-    } else {
-      head = [['No', 'Nama']];
-      body = list.map((n, i) => [i + 1, n]);
-      cols = { 0: { cellWidth: 36, halign: 'center' } };
-    }
-    doc.autoTable({ startY: 76, head, body, styles: { fontSize: 10, cellPadding: 6 }, headStyles: { fillColor: [240, 165, 41], textColor: 20 }, columnStyles: cols, margin: { left: 40, right: 40 } });
-    doc.save('BM-TECH-' + TITLE[tab].replace(/\s+/g, '-') + '-' + now.toISOString().slice(0, 10) + '.pdf');
-    toast('PDF dibuat');
-  }
-
   $('tabs').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    tab = b.dataset.t; jenisF = '';
+    tab = b.dataset.t;
     $('tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    $('chips').querySelectorAll('.chip').forEach((c, i) => c.classList.toggle('on', i === 0));
     $('q').value = ''; $('sw').classList.remove('has');
-    render();
-  });
-  $('chips').addEventListener('click', e => {
-    const b = e.target.closest('.chip'); if (!b) return;
-    jenisF = b.dataset.j;
-    $('chips').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
     render();
   });
   $('q').addEventListener('input', () => { $('sw').classList.toggle('has', $('q').value !== ''); render(); });
   $('qx').addEventListener('click', () => { $('q').value = ''; $('sw').classList.remove('has'); render(); $('q').focus(); });
-  $('btnAdd').addEventListener('click', () => tab === 'jasa' ? openJasa(null) : openAddName());
-  $('btnPdf').addEventListener('click', exportPdf);
+  $('btnAdd').addEventListener('click', openAddName);
   $('list').addEventListener('click', e => {
     const d = e.target.closest('.del');
-    if (d) return openDelName(d.dataset.n);
-    const r = e.target.closest('.row.tap');
-    if (r) openJasa(r.dataset.id);
+    if (d) openDelName(d.dataset.n);
   });
 
   (async function init() {
