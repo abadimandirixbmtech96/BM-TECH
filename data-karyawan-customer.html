@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karyawan, Customer & Tarif Jasa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#F6F1E7;--card:#FBF8F2;--ink:#1C1B19;--soft:#6B6459;--line:#E4DDCC;--accent:#F0A529;--on-accent:#1C1B19;--danger:#C24444;--r:14px}
+  html.dark{--paper:#15140F;--card:#1E1D17;--ink:#EDEAE2;--soft:#9B948A;--line:#332F27}
+  *{box-sizing:border-box;font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  body.font-serif *{font-family:Georgia,'Times New Roman',Times,serif!important}
+  body.font-mono *{font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace!important}
+  body.font-rounded *{font-family:ui-rounded,'SF Pro Rounded','Baloo 2','Segoe UI',sans-serif!important}
+  body.font-klasik *{font-family:'Times New Roman',Times,Georgia,serif!important}
+  body.font-humanis *{font-family:Verdana,Tahoma,Geneva,sans-serif!important}
+  body.font-kompak *{font-family:'Arial Narrow','Segoe UI',Arial,sans-serif!important}
+  body.font-custom *{font-family:'BMCustom','Inter',sans-serif!important}
+  body.font-bold-mode *{font-weight:700!important}
+  html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink)}
+  .top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 6px}
+  .back{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
+  .top h2{margin:0;font-size:20px;font-weight:800}
+  main{padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 40px);max-width:560px;margin:0 auto}
+  .tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:8px 0 12px}
+  .tabs button{flex:1;padding:11px 6px;border:0;border-radius:10px;background:transparent;color:var(--soft);font-size:14px;font-weight:700;cursor:pointer}
+  .tabs button.on{background:var(--accent);color:var(--on-accent)}
+  .sw{position:relative;margin-bottom:10px}
+  .sw input{width:100%;padding:13px 44px 13px 14px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font-size:16px;outline:none}
+  .sw input:focus{border-color:var(--accent)}
+  .sw .x{display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:var(--line);color:var(--soft);align-items:center;justify-content:center;padding:0;cursor:pointer}
+  .sw.has .x{display:flex}
+  .acts{display:flex;gap:8px;margin-bottom:12px}
+  .btn{flex:1;padding:14px;border:0;border-radius:var(--r);font-size:15px;font-weight:800;cursor:pointer}
+  .btn.p{background:var(--accent);color:var(--on-accent)}
+  .btn.g{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+  .btn.d{background:rgba(194,68,68,.12);color:var(--danger)}
+  .btn:disabled{opacity:.55}
+  .chips{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .chip{padding:8px 13px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--soft);font-size:13px;font-weight:700;cursor:pointer}
+  .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:8px}
+  .row .av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex-shrink:0}
+  .row .nm{flex:1;min-width:0}
+  .row .nm b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .nm small{display:block;color:var(--soft);font-size:12.5px;margin-top:2px}
+  .row .price{font-size:17px;font-weight:800;white-space:nowrap;text-align:right}
+  .row .del{border:0;background:transparent;color:var(--danger);width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .row.tap{cursor:pointer}
+  .cnt{color:var(--soft);font-size:13px;margin:2px 2px 10px}
+  .empty{padding:36px 16px;text-align:center;color:var(--soft);font-size:14px}
+  .bg{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+  .bg.open{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--paper);border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateY(100%);transition:transform .22s;z-index:51;max-width:560px;margin:0 auto}
+  .sheet.open{transform:none}
+  .sheet h3{margin:0 0 4px;font-size:19px;font-weight:800}
+  .sheet p{margin:0 0 12px;color:var(--soft);font-size:13.5px;line-height:1.4}
+  .sheet label{display:block;margin:12px 0 6px;font-size:13px;font-weight:700;color:var(--soft)}
+  .sheet input[type=text]{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font-size:16px;outline:none}
+  .sheet input[type=text]:focus{border-color:var(--accent)}
+  .seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+  .seg button{flex:1;padding:11px 6px;border:0;border-radius:9px;background:transparent;color:var(--soft);font-size:13px;font-weight:700;cursor:pointer}
+  .seg button.on{background:var(--accent);color:var(--on-accent)}
+  .err{display:none;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(194,68,68,.12);color:var(--danger);font-size:13.5px}
+  .srow{display:flex;gap:8px;margin-top:16px}
+  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%) translateY(20px);max-width:88vw;padding:11px 16px;border-radius:999px;background:rgba(20,22,28,.95);color:#fff;font-size:13.5px;font-weight:600;opacity:0;transition:.2s;z-index:80;pointer-events:none;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+<meta name="theme-color" content="#15140F">
+<script src="/bm-theme.js"></script>
+<script src="/bm-lang.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>(function(){try{var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=localStorage.getItem('bm-theme')==='light'?'#F6F1E7':'#15140F';}catch(e){}})();</script>
+</head>
+<body>
+<div class="top">
+  <button class="back" id="btnBack" aria-label="Kembali">&#8249;</button>
+  <h2>Karyawan, Customer & Tarif</h2>
+</div>
+<main>
+  <div class="tabs" id="tabs">
+    <button type="button" data-t="pj" class="on">Karyawan</button>
+    <button type="button" data-t="cu">Customer</button>
+    <button type="button" data-t="jasa">Tarif Jasa</button>
+  </div>
+  <div class="sw" id="sw">
+    <input type="text" id="q" placeholder="Cari" autocomplete="off">
+    <button type="button" class="x" id="qx" aria-label="Hapus teks"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="chips" id="chips" style="display:none">
+    <button type="button" class="chip on" data-j="">Semua</button>
+    <button type="button" class="chip" data-j="barang">Jasa + barang</button>
+    <button type="button" class="chip" data-j="murni">Jasa saja</button>
+  </div>
+  <div class="acts">
+    <button type="button" class="btn p" id="btnAdd">+ Tambah Data</button>
+    <button type="button" class="btn g" id="btnPdf">Ekspor PDF</button>
+  </div>
+  <div class="cnt" id="cnt"></div>
+  <div id="list"></div>
+</main>
+<div class="bg" id="bg"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+<script src="/bm-swipe-back.js"></script>
+<script>
+  const supabaseClient = supabase.createClient('https://zgzmbneqqzxnptbmlhsz.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpnem1ibmVxcXp4bnB0Ym1saHN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3OTU0ODksImV4cCI6MjEwMzM3MTQ4OX0.MQOtu5Pg2PtxIu18joKDd0dOA17cPEazmlL0Xl3Vz7E', {
+    auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage, storageKey: 'bmtech-auth' }
+  });
+  if (localStorage.getItem('bm-theme') !== 'light') document.documentElement.classList.add('dark');
+  const FONTS = { serif: 'font-serif', klasik: 'font-klasik', humanis: 'font-humanis', kompak: 'font-kompak', mono: 'font-mono', rounded: 'font-rounded', custom: 'font-custom' };
+  const savedFont = localStorage.getItem('bm-font');
+  if (savedFont && FONTS[savedFont]) document.body.classList.add(FONTS[savedFont]);
+  if (localStorage.getItem('bm-font-bold') === 'on') document.body.classList.add('font-bold-mode');
+  if (savedFont === 'custom' && window.BMTheme) window.BMTheme.ensureCustom();
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const rp = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+  const uid = () => 'j_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  const KEYS = { pj: 'pj_names', cu: 'customer_names', jasa: 'tarif_jasa' };
+  const DEF = { pj_names: ['Amin', 'BM', 'Mail', 'Kuswanto', 'Yono'], customer_names: ['Puji Bengkel'], tarif_jasa: [] };
+  const TITLE = { pj: 'Karyawan', cu: 'Customer', jasa: 'Tarif Jasa' };
+  const COLORS = ['#4FB58A', '#5B9BE6', '#E2683C', '#8B5CF6', '#D6409F', '#0EA5A4', '#A0643A'];
+  let tab = 'pj', jenisF = '', data = { pj_names: [], customer_names: [], tarif_jasa: [] }, email = '', canDel = false, busy = false;
+
+  function toast(t) {
+    const el = $('toast'); el.textContent = t; el.classList.add('on');
+    clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200);
+  }
+
+  function leave() {
+    if (window.parent !== window) { window.parent.postMessage('close-editor', '*'); return; }
+    let ref = ''; try { ref = new URL(document.referrer).origin; } catch (e) {}
+    if (ref === location.origin && history.length > 1) history.back(); else location.href = 'my-profile-bm.html';
+  }
+  $('btnBack').onclick = leave;
+
+  async function guard() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) { window.top.location.href = 'admin-login.html'; return false; }
+    email = session.user.email || '';
+    const { data: ok, error } = await supabaseClient.rpc('is_admin');
+    if (error) return true;
+    if (!ok) { await supabaseClient.auth.signOut(); window.top.location.href = 'admin-login.html'; return false; }
+    try { const r = await supabaseClient.rpc('has_perm', { f: 'hapus' }); canDel = r.data === true; } catch (e) {}
+    return true;
+  }
+
+  async function load() {
+    const { data: rows, error } = await supabaseClient.from('app_settings').select('key,value').in('key', Object.values(KEYS));
+    if (error) { toast('Gagal memuat data'); return false; }
+    Object.values(KEYS).forEach(k => {
+      const r = (rows || []).find(x => x.key === k);
+      data[k] = r && Array.isArray(r.value) ? r.value : DEF[k].slice();
+    });
+    return true;
+  }
+
+  async function mutate(key, fn) {
+    const { data: row, error: e1 } = await supabaseClient.from('app_settings').select('value').eq('key', key).maybeSingle();
+    if (e1) throw e1;
+    const cur = row && Array.isArray(row.value) ? row.value : DEF[key].slice();
+    const next = fn(cur.slice());
+    const { error } = await supabaseClient.from('app_settings').upsert({ key, value: next, updated_at: new Date().toISOString(), updated_by: email }, { onConflict: 'key' });
+    if (error) throw error;
+    data[key] = next;
+  }
+
+  function items() {
+    const q = norm($('q').value);
+    if (tab === 'jasa') {
+      return data.tarif_jasa
+        .filter(x => (!jenisF || x.jenis === jenisF) && (!q || norm(x.nama).includes(q) || String(x.harga).includes(q)))
+        .sort((a, b) => String(a.nama).localeCompare(String(b.nama), 'id'));
+    }
+    return data[KEYS[tab]].filter(n => !q || norm(n).includes(q));
+  }
+
+  const ICO_DEL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+
+  function render() {
+    const list = items();
+    $('chips').style.display = tab === 'jasa' ? 'flex' : 'none';
+    $('cnt').textContent = list.length + ' ' + (tab === 'jasa' ? 'jasa' : 'nama');
+    if (!list.length) { $('list').innerHTML = '<div class="empty">' + ($('q').value ? 'Tidak ada hasil' : 'Belum ada data. Ketuk Tambah Data.') + '</div>'; return; }
+    if (tab === 'jasa') {
+      $('list').innerHTML = list.map(x => `
+        <div class="row tap" data-id="${esc(x.id)}">
+          <div class="nm"><b>${esc(x.nama)}</b><small>${x.jenis === 'murni' ? 'Jasa saja (tanpa barang)' : 'Jasa + barang'}</small></div>
+          <div class="price">${rp(x.harga)}</div>
+        </div>`).join('');
+      return;
+    }
+    $('list').innerHTML = list.map(n => `
+      <div class="row">
+        <div class="av" style="background:${COLORS[Math.abs(norm(n).split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % COLORS.length]}">${esc(String(n).trim().charAt(0).toUpperCase())}</div>
+        <div class="nm"><b>${esc(n)}</b><small>Folder di Dashboard</small></div>
+        ${canDel ? `<button type="button" class="del" data-n="${esc(n)}" aria-label="Hapus">${ICO_DEL}</button>` : ''}
+      </div>`).join('');
+  }
+
+  function openSheet(html) {
+    $('sheet').innerHTML = html;
+    $('bg').classList.add('open'); $('sheet').classList.add('open');
+  }
+  function closeSheet() {
+    $('bg').classList.remove('open'); $('sheet').classList.remove('open');
+  }
+  $('bg').addEventListener('click', closeSheet);
+  if (window.bmLayer) bmLayer.watch($('sheet'), 'open', closeSheet);
+
+  function showErr(m) { const e = $('sErr'); if (e) { e.textContent = m; e.style.display = 'block'; } }
+
+  function nameError(v, key) {
+    const t = v.trim();
+    if (!t) return 'Nama wajib diisi';
+    if (t.length > 30) return 'Nama maksimal 30 huruf';
+    if (key === 'pj_names' && (/[,&/]/.test(t) || /\s[xX]\s/.test(t))) return 'Nama karyawan tidak boleh memuat koma, &, / atau kata "x"';
+    if (data[key].some(n => norm(n) === norm(t))) return 'Nama itu sudah ada';
+    return '';
+  }
+
+  function openAddName() {
+    const key = KEYS[tab];
+    openSheet(`<h3>Tambah ${TITLE[tab]}</h3><p>Muncul sebagai folder di Dashboard Admin. Catatan yang kolom ${tab === 'pj' ? 'PJ' : 'Customer'}-nya berisi nama ini akan terkumpul di sana.</p>
+      <label>Nama</label><input type="text" id="sName" maxlength="30" autocomplete="off" placeholder="${tab === 'pj' ? 'Contoh: Budi' : 'Contoh: Puji Bengkel'}">
+      <div class="err" id="sErr"></div>
+      <div class="srow"><button type="button" class="btn g" id="sCancel">Batal</button><button type="button" class="btn p" id="sSave">Simpan</button></div>`);
+    $('sCancel').onclick = closeSheet;
+    setTimeout(() => $('sName').focus(), 250);
+    $('sSave').onclick = async () => {
+      const v = $('sName').value.trim().replace(/\s+/g, ' ');
+      const er = nameError(v, key);
+      if (er) return showErr(er);
+      $('sSave').disabled = true;
+      try {
+        await mutate(key, a => a.some(n => norm(n) === norm(v)) ? a : a.concat(v));
+        closeSheet(); render(); toast(TITLE[tab] + ' ditambahkan');
+      } catch (e) { $('sSave').disabled = false; showErr('Gagal menyimpan: ' + (e.message || e)); }
+    };
+  }
+
+  function openDelName(n) {
+    const key = KEYS[tab];
+    openSheet(`<h3>Hapus "${esc(n)}"?</h3><p>Folder ini hilang dari daftar Dashboard. Catatan lama tidak dihapus dan tetap tersimpan.</p>
+      <div class="err" id="sErr"></div>
+      <div class="srow"><button type="button" class="btn g" id="sCancel">Batal</button><button type="button" class="btn d" id="sSave">Hapus</button></div>`);
+    $('sCancel').onclick = closeSheet;
+    $('sSave').onclick = async () => {
+      $('sSave').disabled = true;
+      try {
+        await mutate(key, a => a.filter(x => norm(x) !== norm(n)));
+        closeSheet(); render(); toast('Dihapus dari daftar');
+      } catch (e) { $('sSave').disabled = false; showErr('Gagal menghapus: ' + (e.message || e)); }
+    };
+  }
+
+  function moneyFmt(el) {
+    const d = el.value.replace(/\D/g, '').slice(0, 12);
+    el.value = d ? Number(d).toLocaleString('id-ID') : '';
+  }
+
+  function openJasa(id) {
+    const cur = id ? data.tarif_jasa.find(x => x.id === id) : null;
+    let jenis = cur ? cur.jenis : 'barang';
+    openSheet(`<h3>${cur ? 'Ubah Tarif Jasa' : 'Tambah Tarif Jasa'}</h3><p>Harga jasa untuk dilihat cepat, misalnya jasa ganti oli atau jasa tanpa barang.</p>
+      <label>Nama jasa</label><input type="text" id="sName" maxlength="50" autocomplete="off" placeholder="Contoh: Jasa ganti oli" value="${esc(cur ? cur.nama : '')}">
+      <label>Harga jasa (Rp)</label><input type="text" id="sHarga" inputmode="numeric" autocomplete="off" placeholder="0" value="${cur ? Number(cur.harga).toLocaleString('id-ID') : ''}">
+      <label>Jenis</label>
+      <div class="seg" id="sJenis"><button type="button" data-v="barang">Jasa + barang</button><button type="button" data-v="murni">Jasa saja</button></div>
+      <div class="err" id="sErr"></div>
+      <div class="srow">${cur ? '<button type="button" class="btn d" id="sDel" style="flex:.6">Hapus</button>' : ''}<button type="button" class="btn g" id="sCancel">Batal</button><button type="button" class="btn p" id="sSave">Simpan</button></div>`);
+    const paint = () => $('sJenis').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === jenis));
+    paint();
+    $('sJenis').onclick = e => { const b = e.target.closest('button'); if (!b) return; jenis = b.dataset.v; paint(); };
+    $('sHarga').addEventListener('input', () => moneyFmt($('sHarga')));
+    $('sCancel').onclick = closeSheet;
+    if (!cur) setTimeout(() => $('sName').focus(), 250);
+    if (cur) $('sDel').onclick = async () => {
+      if (!canDel) return showErr('Tidak ada izin menghapus');
+      $('sDel').disabled = true;
+      try { await mutate('tarif_jasa', a => a.filter(x => x.id !== cur.id)); closeSheet(); render(); toast('Tarif dihapus'); }
+      catch (e) { $('sDel').disabled = false; showErr('Gagal menghapus: ' + (e.message || e)); }
+    };
+    $('sSave').onclick = async () => {
+      const nama = $('sName').value.trim().replace(/\s+/g, ' ');
+      const harga = parseInt($('sHarga').value.replace(/\D/g, ''), 10);
+      if (!nama) return showErr('Nama jasa wajib diisi');
+      if (!(harga >= 0)) return showErr('Harga jasa wajib diisi');
+      if (data.tarif_jasa.some(x => (!cur || x.id !== cur.id) && norm(x.nama) === norm(nama) && x.jenis === jenis)) return showErr('Jasa itu sudah ada');
+      $('sSave').disabled = true;
+      try {
+        await mutate('tarif_jasa', a => {
+          if (cur) return a.map(x => x.id === cur.id ? { id: x.id, nama, harga, jenis } : x);
+          return a.concat({ id: uid(), nama, harga, jenis });
+        });
+        closeSheet(); render(); toast('Tarif disimpan');
+      } catch (e) { $('sSave').disabled = false; showErr('Gagal menyimpan: ' + (e.message || e)); }
+    };
+  }
+
+  function exportPdf() {
+    if (!window.jspdf) { toast('Pembuat PDF belum termuat, coba lagi'); return; }
+    const list = items();
+    if (!list.length) { toast('Tidak ada data untuk diekspor'); return; }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+    const now = new Date();
+    doc.setFontSize(16); doc.text('BM-TECH - ' + TITLE[tab], 40, 46);
+    doc.setFontSize(10); doc.setTextColor(110);
+    doc.text('Dicetak ' + now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), 40, 62);
+    let head, body, cols = {};
+    if (tab === 'jasa') {
+      head = [['No', 'Nama Jasa', 'Jenis', 'Harga']];
+      body = list.map((x, i) => [i + 1, x.nama, x.jenis === 'murni' ? 'Jasa saja' : 'Jasa + barang', rp(x.harga)]);
+      cols = { 0: { cellWidth: 36, halign: 'center' }, 3: { halign: 'right', cellWidth: 110 } };
+    } else {
+      head = [['No', 'Nama']];
+      body = list.map((n, i) => [i + 1, n]);
+      cols = { 0: { cellWidth: 36, halign: 'center' } };
+    }
+    doc.autoTable({ startY: 76, head, body, styles: { fontSize: 10, cellPadding: 6 }, headStyles: { fillColor: [240, 165, 41], textColor: 20 }, columnStyles: cols, margin: { left: 40, right: 40 } });
+    doc.save('BM-TECH-' + TITLE[tab].replace(/\s+/g, '-') + '-' + now.toISOString().slice(0, 10) + '.pdf');
+    toast('PDF dibuat');
+  }
+
+  $('tabs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    tab = b.dataset.t; jenisF = '';
+    $('tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    $('chips').querySelectorAll('.chip').forEach((c, i) => c.classList.toggle('on', i === 0));
+    $('q').value = ''; $('sw').classList.remove('has');
+    render();
+  });
+  $('chips').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    jenisF = b.dataset.j;
+    $('chips').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
+    render();
+  });
+  $('q').addEventListener('input', () => { $('sw').classList.toggle('has', $('q').value !== ''); render(); });
+  $('qx').addEventListener('click', () => { $('q').value = ''; $('sw').classList.remove('has'); render(); $('q').focus(); });
+  $('btnAdd').addEventListener('click', () => tab === 'jasa' ? openJasa(null) : openAddName());
+  $('btnPdf').addEventListener('click', exportPdf);
+  $('list').addEventListener('click', e => {
+    const d = e.target.closest('.del');
+    if (d) return openDelName(d.dataset.n);
+    const r = e.target.closest('.row.tap');
+    if (r) openJasa(r.dataset.id);
+  });
+
+  (async function init() {
+    if (!(await guard())) return;
+    await load();
+    render();
+  })();
+</script>
+</body>
+</html>

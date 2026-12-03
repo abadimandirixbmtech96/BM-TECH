@@ -447,3 +447,9 @@ Satu software, beberapa aplikasi, satu database Supabase (project id `zgzmbneqqz
 - editor kasbon, hutang-piutang, operasional: tombol X pada kolom nama/buyer/seller seperti Editor Administrator.
 - PWABuilder: index.html mengalihkan ke admin-login.html dan memuat manifest-admin.json; manifest-admin.json diberi id; vercel.json menulis ulang /.well-known/assetlinks.json ke /assetlinks.json (isi masih [] sampai sidik jari kunci APK terbit).
 - Komentar satu baris dibersihkan dari file yang disentuh.
+
+## §46 Halaman Karyawan, Customer & Tarif Jasa (sw v93)
+- data-karyawan-customer.html (baru): tiga tab (Karyawan, Customer, Tarif Jasa), tombol Tambah Data, pencarian dengan X, ekspor PDF per tab. Dibuka dari tombol "Karyawan & Customer" di My Profile, semua role. Hapus nama hanya untuk yang punya izin hapus; menghapus nama dari daftar tidak menghapus catatan.
+- Penyimpanan: tabel app_settings, kunci pj_names, customer_names, tarif_jasa (jsonb array). Policy insert/update app_settings hanya untuk is_admin() dan hanya tiga kunci itu (sudah dijalankan). Tarif jasa: {id, nama, harga, jenis: barang|murni}.
+- dashboard-admin.html dan analisa.html: PJ_NAMES dan CUSTOMER_NAMES kini dimuat dari app_settings (cache localStorage bm-people, bawaan Amin/BM/Mail/Kuswanto/Yono dan Puji Bengkel bila kosong). Folder baru muncul otomatis di Akun Karyawan atau Data Customer; isinya catatan yang kolom PJ atau Customer-nya memuat nama itu.
+- Nama karyawan tidak boleh memuat koma, &, / atau kata "x" karena Analisa memecah PJ gabungan dengan pemisah itu.

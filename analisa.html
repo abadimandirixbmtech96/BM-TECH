@@ -1195,8 +1195,21 @@
     return formatDateShort(e.date) + (e.hasTime ? ' · ' + formatTime(e.ts) : '');
   }
 
-  // Daftar PJ resmi (salin dari PJ_NAMES di dashboard-admin.html; kalau PJ bertambah, ubah di dua tempat)
   const PJ_NAMES = ['Amin', 'BM', 'Mail', 'Kuswanto', 'Yono'];
+  try {
+    const c = JSON.parse(localStorage.getItem('bm-people') || 'null');
+    if (c && Array.isArray(c.pj) && c.pj.length) PJ_NAMES.splice(0, PJ_NAMES.length, ...c.pj.map(String));
+  } catch (e) {}
+  async function loadPeopleLists() {
+    try {
+      const { data: row, error } = await supabaseClient.from('app_settings').select('value').eq('key', 'pj_names').maybeSingle();
+      if (error || !row || !Array.isArray(row.value) || !row.value.length) return;
+      PJ_NAMES.splice(0, PJ_NAMES.length, ...row.value.map(String));
+      const old = JSON.parse(localStorage.getItem('bm-people') || 'null') || {};
+      old.pj = row.value;
+      localStorage.setItem('bm-people', JSON.stringify(old));
+    } catch (e) {}
+  }
 
   // --- Pekan (Kamis–Rabu) — sama persis dengan pengelompokan "Pekan N" di dashboard-admin.html ---
   const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -3323,7 +3336,7 @@
 
     const ok = await loadAnalyticsData();
     if (ok) {
-      const [debtOk, opsOk, shopOk] = await Promise.all([loadDebtData(), loadOpsData(), loadShopData(), loadWarungSales()]);
+      const [debtOk, opsOk, shopOk] = await Promise.all([loadPeopleLists(), loadDebtData(), loadOpsData(), loadShopData(), loadWarungSales()]);
       debtLoadError = !debtOk; opsLoadError = !opsOk; shopLoadError = !shopOk;
     } else { debtLoadError = true; opsLoadError = true; shopLoadError = true; }
 

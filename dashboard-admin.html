@@ -3089,6 +3089,23 @@
   const CUSTOMER_NAMES = ['Puji Bengkel'];
   let customerFolders = [];
 
+  function applyPeople(c) {
+    if (!c) return;
+    if (Array.isArray(c.pj) && c.pj.length) PJ_NAMES.splice(0, PJ_NAMES.length, ...c.pj.map(String));
+    if (Array.isArray(c.cu)) CUSTOMER_NAMES.splice(0, CUSTOMER_NAMES.length, ...c.cu.map(String));
+  }
+  try { applyPeople(JSON.parse(localStorage.getItem('bm-people') || 'null')); } catch (e) {}
+  async function loadPeopleLists() {
+    try {
+      const { data: rows, error } = await supabaseClient.from('app_settings').select('key,value').in('key', ['pj_names', 'customer_names']);
+      if (error || !rows) return;
+      const pj = rows.find(r => r.key === 'pj_names'), cu = rows.find(r => r.key === 'customer_names');
+      const c = { pj: pj && Array.isArray(pj.value) ? pj.value : null, cu: cu && Array.isArray(cu.value) ? cu.value : null };
+      applyPeople(c);
+      localStorage.setItem('bm-people', JSON.stringify(c));
+    } catch (e) {}
+  }
+
   function isPjId(id) {
     return typeof id === 'string' && (id.indexOf(PJ_PREFIX) === 0 || id.indexOf(CU_PREFIX) === 0);
   }
@@ -3359,6 +3376,7 @@
         ownerUsername: f.owner_username || null,
         schema: (f.schema && Array.isArray(f.schema.columns)) ? f.schema : null
       }));
+    await loadPeopleLists();
     rebuildPjFolders();
 
     if (!activeCategoryId) {
