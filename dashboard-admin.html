@@ -3861,9 +3861,19 @@
   async function loadFolderYearMonths(catId) {
     let rawYearData, error;
     if (isPjId(catId)) {
-      ({ data: rawYearData, error } = await getPjNotesSource());
+      ({ data: rawYearData, error } = (pjNotesSource && pjNotesSource.length) ? { data: pjNotesSource, error: null } : await getPjNotesSource());
     } else {
-      ({ data: rawYearData, error } = await supabaseClient.from('notes').select('id, title, content, created_at').eq('folder_id', catId));
+      ({ data: rawYearData, error } = await supabaseClient.from('notes').select('id, title, created_at').eq('folder_id', catId));
+      if (!error && rawYearData) {
+        const butuh = rawYearData.filter(n => !/(\d{1,2})[\/\.\-](\d{1,2})[\/\.\-](\d{2,4})/.test(String(n.title || '')));
+        for (let i = 0; i < butuh.length && !error; i += 8) {
+          const ids = butuh.slice(i, i + 8).map(n => n.id);
+          const r = await supabaseClient.from('notes').select('id, content').in('id', ids);
+          if (r.error) { error = r.error; break; }
+          (r.data || []).forEach(x => { const n = butuh.find(b => b.id === x.id); if (n) n.content = x.content; });
+          await new Promise(res => setTimeout(res, 0));
+        }
+      }
     }
     const vfForYears = isPjId(catId) ? vfParse(catId) : null;
     const slice = () => new Promise(r => setTimeout(r, 0));

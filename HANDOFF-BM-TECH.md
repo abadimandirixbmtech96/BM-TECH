@@ -460,7 +460,15 @@ Satu software, beberapa aplikasi, satu database Supabase (project id `zgzmbneqqz
 - Data jasa tetap di app_settings kunci tarif_jasa (item {id,nama,harga,jenis:'barang'|'murni'}), cache localStorage bm-tarif-jasa. Policy baru app_settings_select/insert/update_tarif_kasir: hanya kunci tarif_jasa dan shop_boleh() (admin atau kasir). Sudah dijalankan.
 - bm-shop-sync.js: BMShopSync.db() mengembalikan klien Supabase yang sama.
 
-## §48 Lag folder, otomatis Dibawa/Ditinggal, tanggal ikut data (sw v95)
+## §48 Lag folder, otomatis Dibawa/Ditinggal, tanggal ikut data (sw v96)
 - dashboard-admin.html: selama animasi buka/tutup folder, kelas html.acc-anim mematikan backdrop-filter pada elemen kaca di sekitar daftar (header, pill cari, tab, kartu catatan); perhitungan tahun/bulan di loadFolderYearMonths dipotong per 8 ms supaya animasi tidak tertahan. Di emulator tanpa GPU selisihnya tidak terukur, perlu dicek di HP.
 - editor-data-administrator.html: setupBarangOtomatis menghubungkan Barang dan Jumlah, Barang Keluar, Barang Ditinggal (form tambah dan form edit). Isi salah satu, yang lain terisi sisanya per nama dan jumlah (pcs, x2, dst). Isian manual tidak pernah ditimpa; hanya kolom kosong atau yang diisi otomatis (data-auto) yang dihitung ulang. Bila semua keluar, Ditinggal menjadi "Tidak ada". Bila tidak ada nama yang cocok, tidak berubah.
 - Tanggal: anchorDay() membaca tanggal dari judul catatan (dd/mm/yy). Bila lebih lama dari hari ini dan Waktu custom mati, autoAt() memakai tanggal itu (jam sekarang, atau 1 menit setelah catatan terakhir hari itu) untuk pratinjau, nomor, konfirmasi dan created_at. Tag berubah menjadi "Ikut data". Waktu custom tetap diutamakan.
+- Penyebab nyata lag (dari rekaman layar HP: layar beku 0,3 sampai 1,5 detik tiap ketuk folder): loadFolderYearMonths mengunduh kolom content seluruh catatan folder hanya untuk tahun/bulan, dan itu berulang di setiap buka walau cache ada. Kini query pertama hanya id, title, created_at; content diambil per 8 catatan hanya untuk judul tanpa tanggal. Folder PJ memakai pjNotesSource yang sudah ada walau lebih tua dari 30 detik.
+
+## §49 Panduan baru seluruh aplikasi (sw v97)
+- panduan.html diganti total: 12 bab (Mulai, My Profile, Akses & role, Akun, Dashboard, Editor Administrator, Kasbon, Hutang Piutang, Operasional, Karyawan & Customer, Analisa, Tips). Dashboard Shop sengaja tidak dibahas.
+- 36 screenshot asli mode HP (webp, kotak dan angka merah) dan 10 video loop (mp4 H.264 360px, titik merah di tiap ketukan), semua tertanam base64 di <script type="application/json" id="media">; dimuat sebagai blob hanya saat bab dibuka, video main otomatis saat terlihat dan berhenti saat keluar layar. Ukuran file sekitar 2,6 MB.
+- Fitur halaman: cari dengan X, chip bab, buka/tutup bab, perbesar gambar (lightbox terdaftar di bmLayer), tema dan aksen ikut bm-theme, tombol kembali ke My Profile, disembunyikan bila dibuka di iframe editor. Bisa dibuka langsung ke bab lewat #id (mulai, profil, akses, akun, dashboard, editor, kasbon, hutang, operasional, karyawan, analisa, masalah).
+- my-profile-bm.html: pintasan baru "Panduan" (a: 'guide') membuka panduan.html.
+- Sumber pembuatan (skrip screenshot dan video Playwright) tidak ikut repo; bila UI berubah, panduan perlu dibuat ulang.
