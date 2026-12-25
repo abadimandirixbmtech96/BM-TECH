@@ -2915,6 +2915,7 @@
       storageKey: 'bmtech-auth'
     }
   });
+  BMPeran.bungkus(supabaseClient);
 </script>
 <script>
   (async function guardAdminAccess() {
@@ -3582,7 +3583,7 @@
       </div>
       ${customerFolders.map(pjItemHtml).join('')}
     ` : '';
-    const pjSectionHtml = pjFolders.length ? `
+    const pjSectionHtml = pjFolders.length && !BMPeran.isKar() ? `
       <div class="folder-section-divider">
         <span>Akun Karyawan</span>
       </div>

@@ -129,6 +129,124 @@
     return { data: p !== '', error: null };
   }
 
+  function galatKar(e) {
+    return { code: (e && e.code) || '', message: (e && e.message) || 'gagal' };
+  }
+  function ambilKolom(r, cols) {
+    if (!cols || cols.indexOf('*') >= 0) return r;
+    var o = {};
+    cols.split(',').forEach(function (c) {
+      c = c.trim(); if (!c) return;
+      var m = c.match(/^(?:(\w+):)?(\w+)(?:(->>?)(\w+))?$/);
+      if (!m) return;
+      var v = r[m[2]];
+      if (m[3]) v = v == null ? null : v[m[4]];
+      o[m[1] || m[4] || m[2]] = v === undefined ? null : v;
+    });
+    return o;
+  }
+  function cocok(r, f) {
+    var v = r[f[0]];
+    if (f[1] === 'eq') return v != null && String(v) === String(f[2]);
+    if (f[1] === 'is') return f[2] === null ? v == null : v === f[2];
+    return (f[2] || []).map(String).indexOf(String(v)) >= 0;
+  }
+  function pembangun(client) {
+    var q = { op: 'select', cols: '*', f: [], o: [], n: null, satu: 0, isi: null };
+    var b = {
+      select: function (c) { if (q.op === 'select') q.cols = c || '*'; else q.cols = c || '*'; return b; },
+      insert: function (v) { q.op = 'insert'; q.isi = Array.isArray(v) ? v[0] : v; return b; },
+      update: function (v) { q.op = 'update'; q.isi = v; return b; },
+      upsert: function () { q.op = 'tolak'; return b; },
+      delete: function () { q.op = 'tolak'; return b; },
+      eq: function (c, v) { q.f.push([c, 'eq', v]); return b; },
+      in: function (c, v) { q.f.push([c, 'in', v]); return b; },
+      is: function (c, v) { q.f.push([c, 'is', v]); return b; },
+      order: function (c, o) { q.o.push([c, !o || o.ascending !== false]); return b; },
+      limit: function (n) { q.n = n; return b; },
+      abortSignal: function () { return b; },
+      single: function () { q.satu = 1; return b; },
+      maybeSingle: function () { q.satu = 2; return b; },
+      then: function (ya, tidak) { return jalan(client, q).then(ya, tidak); }
+    };
+    return b;
+  }
+  async function jalan(client, q) {
+    try {
+      var rows;
+      if (q.op === 'tolak') return { data: null, error: { code: '42501', message: 'BM_KAR: karyawan tidak boleh menghapus data' } };
+      if (q.op === 'select') {
+        var r = await client.rpc('kar_notes');
+        if (r.error) return { data: null, error: galatKar(r.error) };
+        rows = (r.data || []).filter(function (x) { return q.f.every(function (f) { return cocok(x, f); }); });
+        q.o.slice().reverse().forEach(function (o) {
+          rows.sort(function (a, c) { var x = String(a[o[0]] == null ? '' : a[o[0]]), y = String(c[o[0]] == null ? '' : c[o[0]]); return (x < y ? -1 : x > y ? 1 : 0) * (o[1] ? 1 : -1); });
+        });
+        if (q.n != null) rows = rows.slice(0, q.n);
+      } else {
+        var id = null, lama = null;
+        q.f.forEach(function (f) { if (f[0] === 'id') id = f[2]; if (f[0] === 'updated_at') lama = f[2]; });
+        var w = await client.rpc('kar_note_simpan', { p_baru: q.op === 'insert', p_id: q.op === 'insert' ? (q.isi.id || null) : id, p_isi: q.isi, p_lama: lama });
+        if (w.error) return { data: null, error: galatKar(w.error) };
+        rows = w.data ? [w.data] : [];
+      }
+      rows = rows.map(function (x) { return ambilKolom(x, q.cols); });
+      if (q.satu) {
+        if (!rows.length) return { data: null, error: q.satu === 2 ? null : { code: 'PGRST116', message: '0 rows' } };
+        return { data: rows[0], error: null };
+      }
+      return { data: rows, error: null };
+    } catch (e) {
+      return { data: null, error: galatKar(e) };
+    }
+  }
+  function bungkus(client) {
+    if (!client || client.__bmKar) return client;
+    var asli = client.from.bind(client);
+    client.from = function (tabel) { return tabel === 'notes' && isKar() ? pembangun(client) : asli(tabel); };
+    client.__bmKar = true;
+    return client;
+  }
+  function akhiran() { return isKar() ? '_k_' + uid() : ''; }
+
+  function terimaBayar(client) {
+    var el = bingkai('<h3>Terima pembayaran pelanggan</h3><p>Ketik nama pelanggan lengkap seperti yang dicatat.</p>' +
+      '<input data-n autocomplete="off" placeholder="Nama pelanggan"><p class="galat"></p><div data-h></div>' +
+      '<button class="utama" data-c>Cari hutang</button><button data-x>Tutup</button>');
+    var galat = el.querySelector('.galat'), hasil = el.querySelector('[data-h]'), nm = el.querySelector('[data-n]'), berubah = false;
+    el.querySelector('.bmp-card').style.cssText = 'max-height:88vh;overflow:auto';
+    function rp(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+    el.querySelector('[data-x]').onclick = function () { el.remove(); if (berubah) location.reload(); };
+    async function cari() {
+      galat.textContent = 'Mencari…'; hasil.innerHTML = '';
+      var r = await client.rpc('kar_cari_hutang', { p_nama: nm.value });
+      if (r.error) { galat.textContent = pesan(r.error) || 'Gagal. Periksa internet.'; return; }
+      var daftar = r.data || [];
+      galat.textContent = daftar.length ? '' : 'Tidak ada piutang belum lunas dengan nama itu.';
+      daftar.forEach(function (h) {
+        var div = d.createElement('div');
+        div.innerHTML = '<p style="margin:12px 0 0;opacity:1"><b>' + esc(h.nama) + '</b><br>' + esc(h.keterangan) + '<br>Sisa ' + esc(rp(h.sisa)) + '</p>' +
+          '<input inputmode="numeric" placeholder="Uang yang diterima"><button>Catat pembayaran</button>';
+        var inp = div.querySelector('input'), tbl = div.querySelector('button'), yakin = 0;
+        inp.oninput = function () { var v = inp.value.replace(/\D/g, ''); inp.value = v ? Number(v).toLocaleString('id-ID') : ''; yakin = 0; tbl.textContent = 'Catat pembayaran'; };
+        tbl.onclick = async function () {
+          var j = Number(inp.value.replace(/\D/g, ''));
+          if (!j || j > h.sisa) { galat.textContent = 'Isi jumlah antara 1 dan ' + rp(h.sisa) + '.'; return; }
+          if (yakin !== j) { yakin = j; galat.textContent = ''; tbl.textContent = 'Ketuk lagi: terima ' + rp(j); return; }
+          tbl.disabled = true;
+          var s = await client.rpc('kar_bayar_hutang', { p_rec: h.id, p_jumlah: j });
+          if (s.error) { tbl.disabled = false; galat.textContent = pesan(s.error) || 'Gagal menyimpan.'; return; }
+          berubah = true;
+          div.innerHTML = '<p style="margin:12px 0 0;opacity:1"><b>' + esc(h.nama) + '</b><br>Diterima ' + esc(rp(j)) + ' · ' + (s.data.sisa > 0 ? 'sisa ' + esc(rp(s.data.sisa)) : 'lunas') + '</p>';
+          galat.textContent = '';
+        };
+        hasil.appendChild(div);
+      });
+    }
+    el.querySelector('[data-c]').onclick = cari;
+    nm.onkeydown = function (e) { if (e.key === 'Enter') cari(); };
+  }
+
   var KOLOM = ['by', 'by_at', 'byNama', 'bayar_log', 'hutang', 'bb', 'awal'];
   function serap(daftar, isi, potret) {
     if (!isi || !Array.isArray(isi.records)) return false;
@@ -158,7 +276,7 @@
 
   w.BMPeran = {
     cek: cek, isKar: isKar, nama: nama, milik: milik, menu: menu, ganti: ganti, keluar: keluar,
-    serap: serap, pesan: pesan, hariWib: hariWib,
+    serap: serap, pesan: pesan, hariWib: hariWib, bungkus: bungkus, akhiran: akhiran, terimaBayar: terimaBayar,
     tandaiBaru: function (id) { baru[id] = true; }
   };
   terapkan();

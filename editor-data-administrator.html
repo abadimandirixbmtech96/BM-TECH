@@ -838,6 +838,7 @@
       storageKey: 'bmtech-auth'
     }
   });
+  BMPeran.bungkus(supabaseClient);
 </script>
 <script>
   (async function guardAdminAccess() {
@@ -2345,13 +2346,13 @@
   }
 
   function getLocalDraftKey(){
-    if (currentNoteId) return 'admdash_draft_' + currentNoteId;
+    if (currentNoteId) return 'admdash_draft_' + currentNoteId + BMPeran.akhiran();
     let tempKey = sessionStorage.getItem('admdash_temp_draft_key');
     if (!tempKey) {
       tempKey = 'admdash_draft_new_' + Date.now() + '_' + Math.random().toString(36).slice(2);
       sessionStorage.setItem('admdash_temp_draft_key', tempKey);
     }
-    return tempKey;
+    return tempKey + BMPeran.akhiran();
   }
   function saveLocalDraft(){
     try {
@@ -3577,7 +3578,7 @@
   }
   function detSig(){ try { return JSON.stringify(detState()); } catch (e) { return ''; } }
   function isDetailDirty(){ return currentView === 'detail' && !!detBaseSig && detSig() !== detBaseSig; }
-  function detDraftKey(){ return 'admdash_editdraft_' + (currentNoteId || 'new') + '_' + editingRecordId; }
+  function detDraftKey(){ return 'admdash_editdraft_' + (currentNoteId || 'new') + '_' + editingRecordId + BMPeran.akhiran(); }
   function writeDetailDraft(){
     try {
       if (currentView !== 'detail' || !detBaseSig) return;
@@ -4792,7 +4793,7 @@
   const FORM_FIELD_IDS = ['inputPJ', 'inputCustomer', 'inputBarang', 'inputBarangKeluar', 'inputStokBarang', 'inputKeterangan', 'inputHarga'];
   let lastDraftJson = '';
 
-  function formDraftKey(){ return 'admdash_formdraft_' + (currentNoteId || 'new'); }
+  function formDraftKey(){ return 'admdash_formdraft_' + (currentNoteId || 'new') + BMPeran.akhiran(); }
 
   function readFormDraft(){
     try {

@@ -479,3 +479,10 @@ Satu software, beberapa aplikasi, satu database Supabase (project id `zgzmbneqqz
 - File baru: bm-peran.js (peran, menu karyawan, halaman yang diizinkan), bm-hutang.js (catat hutang di editor Buku Besar).
 - Menu akun karyawan: my-profile-bm.html tab Akses. Panduan belum diperbarui (ditunda pemilik).
 - Fungsi lama create-karyawan, delete-karyawan, create-customer, delete-customer tidak dipakai lagi; hapus lewat dashboard Supabase.
+
+## §51 Privasi data antar karyawan (sw v99)
+- Karyawan tidak punya akses langsung ke tabel notes. Baca lewat rpc kar_notes, tulis lewat kar_note_simpan (digabung di server dengan data lain). BMPeran.bungkus(client) mengalihkan from('notes') untuk karyawan.
+- Terlihat oleh karyawan: data buatannya (by), data lama admin dengan namanya di P. Jawab (hanya baca), hutang yang berasal dari datanya.
+- Pembayaran hutang milik orang lain: kar_cari_hutang (nama persis) dan kar_bayar_hutang.
+- Folder "Akun Karyawan" disembunyikan untuk karyawan; draft lokal dipisah per akun.
+- Daftar file bucket bukti hanya untuk admin (URL foto tetap bisa dibuka).

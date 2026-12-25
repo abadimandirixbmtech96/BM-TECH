@@ -801,6 +801,7 @@
       storageKey: 'bmtech-auth'
     }
   });
+  BMPeran.bungkus(supabaseClient);
 </script>
 <script>
   (async function guardAdminAccess() {
@@ -1845,13 +1846,13 @@
   }
 
   function getLocalDraftKey(){
-    if (currentNoteId) return 'opdash_draft_' + currentNoteId;
+    if (currentNoteId) return 'opdash_draft_' + currentNoteId + BMPeran.akhiran();
     let tempKey = sessionStorage.getItem('opdash_temp_draft_key');
     if (!tempKey) {
       tempKey = 'opdash_draft_new_' + Date.now() + '_' + Math.random().toString(36).slice(2);
       sessionStorage.setItem('opdash_temp_draft_key', tempKey);
     }
-    return tempKey;
+    return tempKey + BMPeran.akhiran();
   }
   function saveLocalDraft(){
     try {
@@ -2786,7 +2787,7 @@
   const FORM_FIELD_IDS = ['inputBuyer', 'inputSeller', 'inputItem', 'inputKeterangan', 'inputHarga'];
   let lastDraftJson = '';
 
-  function formDraftKey(){ return 'opdash_formdraft_' + (currentNoteId || 'new'); }
+  function formDraftKey(){ return 'opdash_formdraft_' + (currentNoteId || 'new') + BMPeran.akhiran(); }
   function readFormDraft(){
     try {
       const raw = localStorage.getItem(formDraftKey());

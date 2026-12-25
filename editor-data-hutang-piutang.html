@@ -479,6 +479,7 @@
       storageKey: 'bmtech-auth'
     }
   });
+  BMPeran.bungkus(supabaseClient);
 </script>
 <script>
   (async function guardAdminAccess() {
@@ -490,6 +491,7 @@
     }
 
     const { data: isAdmin, error } = await BMPeran.cek(supabaseClient);
+    if (BMPeran.isKar()) { const bb = document.getElementById('btnKarBayar'); bb.hidden = false; bb.onclick = () => BMPeran.terimaBayar(supabaseClient); }
 
     if (error) {
       console.error('Gagal cek status admin (jaringan?):', error.message);
@@ -575,6 +577,7 @@
         <span>Catat hutang dan piutang dengan mudah dan cepat.</span>
       </div>
 
+      <button type="button" id="btnKarBayar" hidden style="width:100%;margin:12px 0;padding:13px;border-radius:14px;border:0;background:#F5A524;color:#000;font:inherit;font-weight:700">Terima pembayaran pelanggan lain</button>
       <div class="stat-grid">
         <div class="stat-card"><div class="stat-label">Total Data</div><div class="stat-value" id="statTotal">0</div></div>
         <div class="stat-card"><div class="stat-label">Hari Ini</div><div class="stat-value" id="statToday">0</div></div>
@@ -993,13 +996,13 @@
   }
 
   function getLocalDraftKey(){
-    if (currentNoteId) return 'hutangdash_draft_' + currentNoteId;
+    if (currentNoteId) return 'hutangdash_draft_' + currentNoteId + BMPeran.akhiran();
     let tempKey = sessionStorage.getItem('hutangdash_temp_draft_key');
     if (!tempKey) {
       tempKey = 'hutangdash_draft_new_' + Date.now() + '_' + Math.random().toString(36).slice(2);
       sessionStorage.setItem('hutangdash_temp_draft_key', tempKey);
     }
-    return tempKey;
+    return tempKey + BMPeran.akhiran();
   }
   function saveLocalDraft(){
     try {
