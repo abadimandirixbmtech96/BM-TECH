@@ -486,3 +486,7 @@ Satu software, beberapa aplikasi, satu database Supabase (project id `zgzmbneqqz
 - Pembayaran hutang milik orang lain: kar_cari_hutang (nama persis) dan kar_bayar_hutang.
 - Folder "Akun Karyawan" disembunyikan untuk karyawan; draft lokal dipisah per akun.
 - Daftar file bucket bukti hanya untuk admin (URL foto tetap bisa dibuka).
+
+## §52 Pilih P. Jawab untuk akun karyawan (sw v100)
+- Tambah akun membuka daftar nama P. Jawab lama (rpc owner_daftar_pj, huruf besar/kecil digabung) atau nama baru.
+- Akun yang sudah ada bisa diganti namanya (rpc owner_ganti_nama_karyawan). Khusus Owner.

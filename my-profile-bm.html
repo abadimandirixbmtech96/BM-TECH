@@ -705,10 +705,19 @@
   <div class="field" id="karMailWrap"><label>Email karyawan</label><input id="karMail" type="email" autocomplete="off" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="nama@gmail.com"></div>
   <div class="field"><label id="karPwLabel">Password sementara</label><div class="mailin"><input id="karPw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Minimal 8 karakter"></div></div>
   <button class="btn" id="karSave">Buat akun</button>
+  <button class="btn ghost" id="karNm" style="margin-top:10px">Ganti nama P. Jawab</button>
   <button class="btn ghost" id="karCopy" style="margin-top:10px;display:none">Salin email dan password</button>
   <button class="btn ghost" id="karOff" style="margin-top:10px">Nonaktifkan akun</button>
   <button class="btn danger" id="karDel" style="margin-top:10px">Hapus akun permanen</button>
   <button class="btn ghost" id="karCancel" style="margin-top:10px">Batal</button>
+</div></div>
+
+<div class="ov sheet" id="ovPj"><div class="sh" style="max-height:85vh;overflow:auto">
+  <h3>Pilih P. Jawab</h3>
+  <p>Pilih nama lama supaya data atas nama itu ikut tampil di akunnya. Nama baru mulai tanpa data.</p>
+  <div id="pjList"></div>
+  <button class="btn" id="pjBaru" style="margin-top:12px">Nama baru (ketik sendiri)</button>
+  <button class="btn ghost" id="pjCancel" style="margin-top:10px">Batal</button>
 </div></div>
 
 <div class="lb" id="lb" aria-hidden="true">
@@ -1255,6 +1264,56 @@ function bmMain(REAL){
     });
   }
   function tutupKar(){ $('karPw').value = ''; karBaru = null; $('ovKar').classList.remove('on'); }
+  var pjPilih = null, PJ = [], pjToken = 0;
+  function tutupPj(){ pjToken++; pjPilih = null; $('ovPj').classList.remove('on'); }
+  function openPj(untuk, pilih){
+    if (getRole() !== 'owner' || karSibuk) return;
+    var tk = ++pjToken;
+    pjPilih = pilih; PJ = [];
+    $('pjList').innerHTML = '<p class="hint">Memuat nama…</p>';
+    $('ovPj').classList.add('on');
+    Promise.resolve(REAL.c.rpc('owner_daftar_pj')).then(function(r){
+      if (tk !== pjToken) return;
+      if (r.error) throw r.error;
+      PJ = r.data || [];
+      $('pjList').innerHTML = PJ.length ? PJ.map(function(p, i){
+        var pemilik = (KAR || []).filter(function(k){ return k.nama.toLowerCase() === p.nama.toLowerCase(); })[0];
+        var sendiri = pemilik && pemilik.user_id === untuk;
+        return '<button class="team" data-pj="' + i + '"' + (pemilik ? ' disabled' : '') + ' style="width:100%;text-align:left' + (pemilik ? ';opacity:.45' : '') + '"><span class="mini">' + esc(p.nama.slice(0, 2).toUpperCase()) + '</span><div style="min-width:0"><p data-no-i18n style="margin:0">' + esc(p.nama) + '</p><small>' + p.jumlah + ' data lama' + (pemilik ? (sendiri ? ' · dipakai akun ini' : ' · sudah punya akun') : '') + '</small></div></button>';
+      }).join('') : '<p class="hint">Belum ada nama di data lama.</p>';
+    }).catch(function(){ if (tk === pjToken) $('pjList').innerHTML = '<p class="hint">Gagal memuat nama lama. Periksa internet, atau ketik nama sendiri.</p>'; });
+  }
+  $('pjList').addEventListener('click', function(e){
+    var b = e.target.closest('[data-pj]'); if (!b || b.disabled || !pjPilih) return;
+    var p = PJ[+b.getAttribute('data-pj')], cb = pjPilih; tutupPj(); if (p) cb(p.nama);
+  });
+  $('pjBaru').addEventListener('click', function(){ var cb = pjPilih; tutupPj(); if (cb) cb(null); });
+  $('pjCancel').addEventListener('click', tutupPj);
+  $('ovPj').addEventListener('click', function(e){ if (e.target === $('ovPj')) tutupPj(); });
+  function isiNama(n){
+    $('karNama').value = n || '';
+    $('karNama').readOnly = !!n;
+  }
+  function baruKar(){ openPj(null, function(n){ openKar(null); isiNama(n); }); }
+  $('karNama').addEventListener('click', function(){ if ($('karNama').readOnly) openPj(null, isiNama); });
+  $('karNm').addEventListener('click', function(){
+    var k = karById(karEdit); if (!k || getRole() !== 'owner') return;
+    var simpan = function(n){
+      confirmBox('Ganti P. Jawab?', 'Akun ' + k.email + ' akan memakai nama ' + n + ' dan bisa melihat data lama atas nama itu.', function(){
+        if (karSibuk) return;
+        karSibuk = true; toast('Memproses…');
+        withTimeout(Promise.resolve(REAL.c.rpc('owner_ganti_nama_karyawan', { p_id: k.user_id, p_nama: n })).then(function(r){ if (r.error) throw r.error; }), 30000)
+          .then(function(){ toast('Nama diganti'); tutupKar(); })
+          .catch(function(e){ toast('Gagal: ' + T(String(e && e.message || e))); })
+          .then(function(){ karSibuk = false; return loadKar(); });
+      });
+    };
+    openPj(k.user_id, function(n){
+      if (n) return simpan(n);
+      var ketik = prompt('Nama P. Jawab baru', k.nama);
+      if (ketik && ketik.trim()) simpan(ketik.replace(/\s+/g, ' ').trim());
+    });
+  });
   function openKar(id){
     if (getRole() !== 'owner' || karSibuk) return;
     var k = id ? karById(id) : null;
@@ -1264,7 +1323,8 @@ function bmMain(REAL){
     $('karSub').textContent = k ? k.email : 'Pakai email milik karyawan itu sendiri. Password sementara wajib diganti saat ia pertama kali masuk.';
     $('karNamaWrap').style.display = k ? 'none' : '';
     $('karMailWrap').style.display = k ? 'none' : '';
-    $('karNama').value = ''; $('karMail').value = ''; $('karPw').value = '';
+    isiNama(''); $('karMail').value = ''; $('karPw').value = '';
+    $('karNm').style.display = k ? '' : 'none';
     $('karPwLabel').textContent = k ? 'Atur ulang password (isi bila lupa)' : 'Password sementara';
     $('karSave').textContent = k ? 'Simpan password baru' : 'Buat akun';
     $('karSave').style.display = ''; $('karCopy').style.display = 'none'; $('karCancel').textContent = 'Batal';
@@ -1280,10 +1340,10 @@ function bmMain(REAL){
     $('karNamaWrap').style.display = 'none'; $('karMailWrap').style.display = 'none';
     $('karPwLabel').textContent = 'Password sementara';
     $('karSave').style.display = 'none'; $('karCopy').style.display = ''; $('karCancel').textContent = 'Selesai';
-    $('karOff').style.display = 'none'; $('karDel').style.display = 'none';
+    $('karOff').style.display = 'none'; $('karDel').style.display = 'none'; $('karNm').style.display = 'none';
   }
   $('karCard').addEventListener('click', function(e){
-    if (e.target.closest('#karAdd')) return openKar(null);
+    if (e.target.closest('#karAdd')) return baruKar();
     var r = e.target.closest('[data-kar]'); if (r) openKar(r.getAttribute('data-kar'));
   });
   $('karCancel').addEventListener('click', tutupKar);
@@ -2088,6 +2148,7 @@ function bmMain(REAL){
     bmLayer.watch($('ovPrev'), 'on');
     bmLayer.watch($('ovAdm'), 'on', function(){ $('admPw').value = ''; $('ovAdm').classList.remove('on'); });
     bmLayer.watch($('ovKar'), 'on', function(){ $('karPw').value = ''; $('ovKar').classList.remove('on'); });
+    bmLayer.watch($('ovPj'), 'on', function(){ $('ovPj').classList.remove('on'); });
     bmLayer.watch($('ovProf'), 'on');
   }
 
