@@ -787,6 +787,7 @@
 <script src="/bm-theme.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="/bm-app.js"></script>
+<script src="/bm-peran.js"></script>
 <script src="/bm-dialog.js"></script>
 <script src="/bm-merge.js"></script>
 <script>
@@ -810,7 +811,7 @@
       return;
     }
 
-    const { data: isAdmin, error } = await supabaseClient.rpc('is_admin');
+    const { data: isAdmin, error } = await BMPeran.cek(supabaseClient);
 
     if (error) {
       console.error('Gagal cek status admin (jaringan?):', error.message);
@@ -1754,6 +1755,7 @@
     });
   }
   function purgeExpiredTrash(){
+    if (BMPeran.isKar()) return 0;
     const before = trash.length;
     const expired = [];
     trash = trash.filter(t => {
@@ -2095,6 +2097,7 @@
 
     if (result.error) {
       if (/BM_GUARD/.test(result.error.message || '')) return bmGuardBlocked();
+      if (BMPeran.pesan(result.error)) { showSaveStatus('Ditolak: ' + BMPeran.pesan(result.error), true, true); if (!silent) alert('Tidak bisa disimpan: ' + BMPeran.pesan(result.error)); return false; }
       console.error('[autosave] gagal:', result.error.message);
       if (!silent) alert('Gagal menyimpan ke database: ' + result.error.message);
       showSaveStatus('Gagal tersimpan', true);
@@ -2103,6 +2106,7 @@
 
     currentNoteId = result.data.id;
     lastKnownUpdatedAt = result.data.updated_at;
+    if (BMPeran.serap(records, result.data.content, snapMine)) { try { renderHome(); } catch (e) {} }
     baseSnap = snapMine;
     window.parent.postMessage({ type: 'note-autosaved', noteId: currentNoteId, folder: targetFolderId }, '*');
     return true;
@@ -2152,6 +2156,7 @@
       }
       const isConflict = upd.error.code === 'PGRST116' || /0 rows|no rows/i.test(upd.error.message || '');
       if (/BM_GUARD/.test(upd.error.message || '')) return bmGuardBlocked();
+      if (BMPeran.pesan(upd.error)) { showSaveStatus('Ditolak: ' + BMPeran.pesan(upd.error), true, true); return false; }
       if (!isConflict) { console.error('[merge] gagal:', upd.error.message); showSaveStatus('Gagal tersimpan', true); return false; }
       await new Promise(r => setTimeout(r, 120 * (attempt + 1) + Math.random() * 180));
     }
@@ -2677,7 +2682,9 @@
   gid('btnConfirmBatal').addEventListener('click', () => closeOverlay('overlayConfirm'));
   gid('btnConfirmSimpan').addEventListener('click', () => {
     if (!pendingNewRecord) return;
-    records.push({ id: uid(), ...pendingNewRecord, created_at: new Date().toISOString() });
+    const recBaru = { id: uid(), ...pendingNewRecord, created_at: new Date().toISOString() };
+    BMPeran.tandaiBaru(recBaru.id);
+    records.push(recBaru);
     pendingNewRecord = null;
     clearFormDraft();
     closeOverlay('overlayConfirm');
@@ -2719,6 +2726,7 @@
     renderDetailBuktiView(r.bukti);
     setDetailView('detMetodeView', metodeText(r.metode, { cash: r.bayarCash, transfer: r.bayarTransfer }));
 
+    document.documentElement.classList.toggle('bm-baca', !BMPeran.milik(r));
     exitEditMode();
     goView('detail');
     playDetailAnim();

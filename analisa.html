@@ -1020,6 +1020,7 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/bm-peran.js"></script>
 <script src="/bm-app.js"></script>
 <script src="/bm-dialog.js"></script>
 <script>
@@ -1121,6 +1122,7 @@
             _bayarCash: Number(r.bayarCash) || 0,
             _bayarTransfer: Number(r.bayarTransfer) || 0,
             _warung: Array.isArray(r.warung) ? r.warung : [],
+            _hut: (r.hutang && typeof r.hutang === 'object') ? r.hutang : null,
             bukti: (Array.isArray(r.bukti) && r.bukti[0]) || '',
             _buktiAll: Array.isArray(r.bukti) ? r.bukti : []
           }
@@ -1548,12 +1550,13 @@
 
       const columns = content.columns;
       content.rows.forEach(row => {
-        const amount = parseRupiah(getRowValueByLabel(columns, row, 'Harga'));
+        const hut = (row.cells && row.cells._hut) || null;
+        const amount = hut ? Math.max(0, Number(hut.awal) || 0) : parseRupiah(getRowValueByLabel(columns, row, 'Harga'));
         const customerRaw = cellText(columns, row, 'Customer', 'Tanpa Nama');
         const customer = UNNAMED_CUSTOMER_RE.test(customerRaw) ? 'Tanpa Nama' : customerRaw;
         const barang = cellText(columns, row, 'Barang', 'Lainnya');
         const keluar = cellText(columns, row, 'Barang Keluar', '');
-        if (!amount && customerRaw === 'Tanpa Nama' && barang === 'Lainnya' && !keluar) return;
+        if (!amount && !hut && customerRaw === 'Tanpa Nama' && barang === 'Lainnya' && !keluar) return;
 
         const date = parseRowDate(getRowValueByLabel(columns, row, 'Tanggal'), note.created_at);
         if (!date) return;
@@ -1576,6 +1579,21 @@
           folder: note.folder || 'Uncategorized',
           noteTitle: note.title || 'Untitled'
         });
+        if (hut && Array.isArray(hut.log)) {
+          let sisa = (Number(hut.dibayar) || 0) - (Number(hut.awal) || 0);
+          for (let i = hut.log.length - 1; i >= 0 && sisa > 0; i--) {
+            const naik = (Number(hut.log[i].ke) || 0) - (Number(hut.log[i].dari) || 0);
+            const at = new Date(hut.log[i].at);
+            if (naik <= 0 || isNaN(at)) continue;
+            const nilai = Math.min(naik, sisa);
+            sisa -= nilai;
+            list.push({
+              amount: nilai, date: at, ts: at, hasTime: true, customer, customerRaw, barang: 'Bayar piutang: ' + barang, keluar: '',
+              pj: cellText(columns, row, 'PJ', 'Tanpa PJ'), metode: normMetode(''), cashAmt: 0, trfAmt: 0, warung: [],
+              folder: note.folder || 'Uncategorized', noteTitle: note.title || 'Untitled'
+            });
+          }
+        }
       });
     });
     list.sort((a, b) => b.ts - a.ts);

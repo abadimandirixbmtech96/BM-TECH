@@ -823,6 +823,8 @@
 <script src="/bm-theme.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="/bm-app.js"></script>
+<script src="/bm-peran.js"></script>
+<script src="/bm-hutang.js"></script>
 <script src="/bm-dialog.js"></script>
 <script src="/bm-merge.js"></script>
 <script>
@@ -846,7 +848,7 @@
       return;
     }
 
-    const { data: isAdmin, error } = await supabaseClient.rpc('is_admin');
+    const { data: isAdmin, error } = await BMPeran.cek(supabaseClient);
 
     if (error) {
       console.error('Gagal cek status admin (jaringan?):', error.message);
@@ -1014,7 +1016,7 @@
         <textarea class="grow" rows="1" data-oneline="1" id="inputBarang" placeholder="Contoh: Blok kph, askruk blade 3pcs" autocomplete="off"></textarea>
       </div>
 
-      <div class="field">
+      <div class="field bm-adm">
         <label class="lbl-in">Barang dari Warung <span class="opt-tag">(opsional · stok warung ikut berkurang)</span></label>
         <div id="wpAdd"></div>
       </div>
@@ -1573,12 +1575,29 @@
     };
     return api;
   }
+  async function bukaHutang(recId){
+    const tersimpan = await flushBeforeLeave(9000);
+    if (tersimpan === false) { showMigrationToast('Data belum tersimpan ke server. Coba lagi saat internet stabil.'); return; }
+    window.parent.postMessage({ type: 'bm-open-hutang', rec: 'hp_' + recId }, window.location.origin);
+  }
+  const hutAdd = BMHutang.pasang({
+    sesudah: document.getElementById('inputHarga').closest('.field'), kelas: 'field',
+    harga: () => parseHarga(document.getElementById('inputHarga').value), lihat: bukaHutang,
+    ubah: () => { try { writeFormDraft(); refreshMetodeNeed(); } catch (e) {} }
+  });
+  const hutDet = BMHutang.pasang({
+    sesudah: document.getElementById('detHargaView').closest('.detail-row'), kelas: 'detail-row', judul: 'Hutang / Piutang',
+    harga: () => parseHarga(document.getElementById('detHargaEdit').value), lihat: bukaHutang,
+    ubah: () => { try { refreshMetodeNeed(); } catch (e) {} }
+  });
+  document.getElementById('inputHarga').addEventListener('input', () => hutAdd.segarkan());
+  document.getElementById('detHargaEdit').addEventListener('input', () => hutDet.segarkan());
   const addMetode = setupMetodePicker(document.getElementById('metodeGroupAdd'),
     () => { try { if (currentView === 'add') writeFormDraft(); } catch (e) {} refreshMetodeNeed(); },
-    () => hargaNominal(parseHarga(document.getElementById('inputHarga').value)));
+    () => hargaNominal(hutAdd.nilai(parseHarga(document.getElementById('inputHarga').value))));
   const detMetode = setupMetodePicker(document.getElementById('metodeGroupDet'),
     () => refreshMetodeNeed(),
-    () => hargaNominal(parseHarga(document.getElementById('detHargaEdit').value)));
+    () => hargaNominal(hutDet.nilai(parseHarga(document.getElementById('detHargaEdit').value))));
 
   function applyMetodeToRecord(rec, picker){
     const m = picker.get();
@@ -1650,9 +1669,10 @@
       pairs.forEach(([hid, picker, gid_, tid, hint]) => {
         const hEl = document.getElementById(hid), g = document.getElementById(gid_), t = document.getElementById(tid);
         if (!hEl || !g || !t) return;
-        const need = hargaButuhMetode(parseHarga(hEl.value));
+        const bayar = (hid === 'inputHarga' ? hutAdd : hutDet).nilai(parseHarga(hEl.value));
+        const need = hargaButuhMetode(bayar);
         const missing = need && !picker.get();
-        const stray = !need && picker.get() && isHargaKosong(parseHarga(hEl.value));
+        const stray = !need && picker.get() && isHargaKosong(bayar);
         g.classList.toggle('need', missing || stray);
         t.classList.toggle('need', missing || stray);
         t.textContent = missing ? '(WAJIB dipilih — Harga sudah diisi)' : stray ? '(Harga masih kosong — metode tidak perlu)' : hint;
@@ -2213,6 +2233,7 @@
     });
   }
   function purgeExpiredTrash(){
+    if (BMPeran.isKar()) return 0;
     const before = trash.length;
     const expired = [];
     trash = trash.filter(t => {
@@ -2557,6 +2578,7 @@
 
     if (result.error) {
       if (/BM_GUARD/.test(result.error.message || '')) return bmGuardBlocked();
+      if (BMPeran.pesan(result.error)) { showSaveStatus('Ditolak: ' + BMPeran.pesan(result.error), true, true); if (!silent) alert('Tidak bisa disimpan: ' + BMPeran.pesan(result.error)); return false; }
       console.error('[autosave] gagal:', result.error.message);
       if (!silent) alert('Gagal menyimpan ke database: ' + result.error.message);
       showSaveStatus('Gagal tersimpan', true);
@@ -2565,6 +2587,7 @@
 
     currentNoteId = result.data.id;
     lastKnownUpdatedAt = result.data.updated_at;
+    if (BMPeran.serap(records, result.data.content, snapMine)) { try { renderHome(); } catch (e) {} }
     baseSnap = snapMine;
     window.parent.postMessage({ type: 'note-autosaved', noteId: currentNoteId, folder: targetFolderId }, '*');
     return true;
@@ -2614,6 +2637,7 @@
       }
       const isConflict = upd.error.code === 'PGRST116' || /0 rows|no rows/i.test(upd.error.message || '');
       if (/BM_GUARD/.test(upd.error.message || '')) return bmGuardBlocked();
+      if (BMPeran.pesan(upd.error)) { showSaveStatus('Ditolak: ' + BMPeran.pesan(upd.error), true, true); return false; }
       if (!isConflict) { console.error('[merge] gagal:', upd.error.message); showSaveStatus('Gagal tersimpan', true); return false; }
       await new Promise(r => setTimeout(r, 120 * (attempt + 1) + Math.random() * 180));
     }
@@ -2912,7 +2936,7 @@
         <div class="recent-row tap" data-id="${r.id}">
           <div class="r-no">${pad3(noMap.get(r.id))}</div>
           <div class="r-mid">
-            <b>${escapeHtml(r.customer) || '(tanpa customer)'}</b>
+            <b>${escapeHtml(r.customer) || '(tanpa customer)'}</b>${BMHutang.lencana(r)}
             <span>${escapeHtml(r.pj) || '—'} · ${escapeHtml(r.barang) || '—'}${r.keterangan ? ' · ' + escapeHtml(r.keterangan) : ''} · ${fmtTanggalFromISO(r.created_at)} ${fmtWaktuFromISO(r.created_at)}</span>${onlyIncomplete ? '<span class="r-miss">Kosong: ' + escapeHtml(missingOf(r).join(', ')) + '</span>' : ''}
           </div>
           ${rightHtml}
@@ -2926,7 +2950,7 @@
   }
 
   const CT_KEY = 'admdash_custom_time';
-  function customTimeOn(){ try { return localStorage.getItem(CT_KEY) === '1'; } catch (e) { return false; } }
+  function customTimeOn(){ if (BMPeran.isKar()) return false; try { return localStorage.getItem(CT_KEY) === '1'; } catch (e) { return false; } }
   function toLocalInput(d){ const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); }
   function applyCustomTimeUI(){
     const on = customTimeOn(), inp = document.getElementById('inputWaktuCustom');
@@ -2952,6 +2976,7 @@
     const a = anchorDay();
     if (!a) return null;
     const now = new Date();
+    if (BMPeran.isKar() && BMPeran.hariWib(a) < BMPeran.hariWib(now.getTime() - 86400000)) return null;
     if (a.getTime() >= new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) return null;
     let d = new Date(a.getFullYear(), a.getMonth(), a.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
     let last = 0;
@@ -2997,7 +3022,15 @@
     wpAdd.reset();
     addMetode.set('');
     resetPickupForm();
+    hutAdd.reset();
     restoreFormDraft();
+    kunciPJ();
+  }
+
+  function kunciPJ(){
+    const kar = BMPeran.isKar();
+    ['inputPJ', 'detPJedit'].forEach(i => { const el = document.getElementById(i); el.readOnly = kar; });
+    if (kar) { document.getElementById('inputPJ').value = BMPeran.nama(); document.getElementById('pjSuggestList').classList.add('bm-adm'); document.getElementById('detPJSuggestList').classList.add('bm-adm'); }
   }
 
   function getPJNames(){
@@ -3339,6 +3372,7 @@
   document.getElementById('inputHarga').addEventListener('input', (e) => { e.target.value = formatHargaLive(e.target.value); });
 
   document.getElementById('btnBukaKonfirmasi').addEventListener('click', () => {
+    kunciPJ();
     const pj = document.getElementById('inputPJ').value.trim();
     const customer = document.getElementById('inputCustomer').value.trim();
     let barang = expandJumlahBarang(document.getElementById('inputBarang').value).trim();
@@ -3358,7 +3392,10 @@
     if (!barang) { alert('Barang dan Jumlah wajib diisi.'); document.getElementById('inputBarang').focus(); return; }
     if (!pj) { alert('PJ (Penanggung Jawab) wajib diisi.'); document.getElementById('inputPJ').focus(); return; }
     if (addBukti.isUploading()) { alert('Tunggu upload bukti selesai dulu ya.'); return; }
-    if (!validateMetode(addMetode, harga, () => document.getElementById('btnBukaKonfirmasi').click())) return;
+    const salahHut = hutAdd.periksa(harga, customer);
+    if (salahHut) { alert(salahHut); return; }
+    if (hutAdd.aktif() && !hutAdd.awal()) addMetode.set('');
+    if (!validateMetode(addMetode, hutAdd.nilai(harga), () => document.getElementById('btnBukaKonfirmasi').click())) return;
 
     let now = new Date();
     pendingCustomAt = null;
@@ -3382,7 +3419,7 @@
     setPreviewOptional('cfKeluar', barangKeluar);
     setPreviewOptional('cfStok', stokBarang);
     setPreviewOptional('cfKet', keterangan);
-    setPreviewOptional('cfHarga', harga ? rupiah(harga) : '');
+    setPreviewOptional('cfHarga', harga ? rupiah(harga) + hutAdd.ringkas(harga) : '');
     setPreviewOptional('cfBukti', bukti.length ? bukti.length + ' gambar dilampirkan' : '');
     const metode = addMetode.get();
     setPreviewOptional('cfMetode', metodeText(metode, addMetode.split()));
@@ -3390,6 +3427,7 @@
     pendingNewRecord = { pj, customer, barang, barangKeluar, stokBarang, keterangan, harga, bukti };
     const warungDipakai = wpAdd.get(); if (warungDipakai.length) pendingNewRecord.warung = warungDipakai;
     applyMetodeToRecord(pendingNewRecord, addMetode);
+    hutAdd.terapkan(pendingNewRecord);
     const pickupLinks = resolvePickupLinks(barang);
     if (pickupLinks.length) {
       pendingNewRecord.ambilDari = pickupLinks;
@@ -3439,13 +3477,18 @@
     pendingCustomAt = null;
     const recBaru = { id: uid(), ...pendingNewRecord, created_at: now };
     records.push(recBaru);
-    BMWarungPick.sync(recBaru);
+    BMPeran.tandaiBaru(recBaru.id);
+    if (!BMPeran.isKar()) BMWarungPick.sync(recBaru);
     wpAdd.reset();
     pendingNewRecord = null;
     clearFormDraft();
     closeOverlay('overlayConfirm');
     scheduleAutosave();
     goView('home');
+    if (recBaru.hutang) appNotice({
+      title: 'Hutang/piutang tercatat', text: (recBaru.customer || '') + ' masih kurang. Otomatis masuk ke Buku Hutang Piutang.',
+      okLabel: 'Oke', extra: { label: 'Lihat di Hutang Piutang', onClick: () => bukaHutang(recBaru.id) }
+    });
   });
 
   function setDetailView(id, val){
@@ -3482,9 +3525,13 @@
     setDetailView('detMetodeView', metodeText(r.metode, { cash: r.bayarCash, transfer: r.bayarTransfer }));
     renderLinkInfo(r);
     renderLedger(r);
+    hutDet.tampil(r, false);
 
+    const baca = !BMPeran.milik(r);
+    document.documentElement.classList.toggle('bm-baca', baca);
     exitEditMode();
-    enterDetailEdit();
+    if (baca) { detBaseSig = ''; document.getElementById('btnDetailEdit').style.display = 'none'; }
+    else { enterDetailEdit(); kunciPJ(); }
     goView('detail');
     playDetailAnim();
   }
@@ -3525,7 +3572,7 @@
       pj: g('detPJedit'), customer: g('detCustomerEdit'), barang: g('detBarangEdit'), keluar: g('detKeluarEdit'),
       stok: g('detStokEdit'), ket: g('detKetEdit'), harga: g('detHargaEdit'),
       metode: detMetode.get(), split: detMetode.split(), bukti: detBukti.getUrls(), warung: wpDet.get(),
-      scope: g('detScope'), own: document.getElementById('detOwnPaid').checked
+      scope: g('detScope'), own: document.getElementById('detOwnPaid').checked, hut: hutDet.state()
     };
   }
   function detSig(){ try { return JSON.stringify(detState()); } catch (e) { return ''; } }
@@ -3596,7 +3643,7 @@
   }
   function enterDetailEdit(){
     const r = records.find(x => x.id === editingRecordId);
-    if (!r) return;
+    if (!r || !BMPeran.milik(r)) return;
     document.getElementById('detPJview').style.display = 'none';
     document.getElementById('detCustomerView').style.display = 'none';
     document.getElementById('detBarangView').style.display = 'none';
@@ -3621,6 +3668,7 @@
     document.getElementById('detMetodeView').style.display = 'none';
     document.getElementById('metodeGroupDet').style.display = 'flex';
     detMetode.set(r.metode || '', { cash: r.bayarCash, transfer: r.bayarTransfer });
+    hutDet.tampil(r, true);
     document.getElementById('detPJedit').value = r.pj || '';
     document.getElementById('detCustomerEdit').value = r.customer || '';
     document.getElementById('detBarangEdit').value = r.barang || '';
@@ -3667,7 +3715,11 @@
     if (!barang) { alert('Barang dan Jumlah wajib diisi.'); return; }
     if (!pj) { alert('PJ wajib diisi.'); return; }
     if (detBukti.isUploading()) { alert('Tunggu upload bukti selesai dulu ya.'); return; }
-    if (!validateMetode(detMetode, harga, () => document.getElementById('btnDetailSaveEdit').click())) return;
+    const salahHut = hutDet.periksa(harga, customer);
+    if (salahHut) { alert(salahHut); return; }
+    if (hutDet.aktif() && !(r.hutang && r.hutang.total != null) && !hutDet.awal()) detMetode.set('');
+    const nilaiBayar = hutDet.aktif() && r.hutang && r.hutang.total != null ? (Number(r.hutang.awal) || '') : hutDet.nilai(harga);
+    if (!validateMetode(detMetode, nilaiBayar, () => document.getElementById('btnDetailSaveEdit').click())) return;
     updateDetScope();
     if (document.getElementById('detScopeWrap').style.display !== 'none' && !document.getElementById('detScope').value) {
       const w = document.getElementById('detScopeWrap');
@@ -3683,6 +3735,7 @@
     const warungBaru = wpDet.get();
     if (warungBaru.length || Array.isArray(r.warung)) { r.warung = warungBaru; BMWarungPick.sync(r); }
     applyMetodeToRecord(r, detMetode);
+    hutDet.terapkan(r);
     if (r.pickups) {
       if (r.stokAutoLast != null && stokBarang !== r.stokAutoLast) {
         r.stokBase = stokBarang; r.stokAutoLast = stokBarang;
@@ -4770,7 +4823,7 @@
         lastDraftJson = '';
         return false;
       }
-      const d = { v: 1, fields: {}, bukti: addBukti.getUrls(), metode: addMetode.get(), split: addMetode.split(), pickup: pickupDraftState() };
+      const d = { v: 1, fields: {}, bukti: addBukti.getUrls(), metode: addMetode.get(), split: addMetode.split(), pickup: pickupDraftState(), hut: hutAdd.state() };
       FORM_FIELD_IDS.forEach(id => { d.fields[id] = gid(id).value; });
       const json = JSON.stringify(d);
       if (json !== lastDraftJson) {
@@ -4795,6 +4848,7 @@
     FORM_FIELD_IDS.forEach(id => { gid(id).value = (d.fields && d.fields[id]) || ''; });
     addBukti.setUrls(Array.isArray(d.bukti) ? d.bukti : []);
     addMetode.set(d.metode || '', d.split);
+    hutAdd.pulihkan(d.hut);
     if (d.pickup) {
       pickupMode = d.pickup.mode === 'bayar' ? 'bayar' : 'ambil';
       pickupAutoKet = d.pickup.autoKet || '';

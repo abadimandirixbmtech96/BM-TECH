@@ -465,6 +465,7 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="/bm-app.js"></script>
+<script src="/bm-peran.js"></script>
 <script src="/bm-dialog.js"></script>
 <script src="/bm-merge.js"></script>
 <script>
@@ -488,7 +489,7 @@
       return;
     }
 
-    const { data: isAdmin, error } = await supabaseClient.rpc('is_admin');
+    const { data: isAdmin, error } = await BMPeran.cek(supabaseClient);
 
     if (error) {
       console.error('Gagal cek status admin (jaringan?):', error.message);
@@ -943,6 +944,7 @@
     return Math.max(0, Math.ceil((d + TRASH_DAYS * 86400000 - Date.now()) / 86400000));
   }
   function purgeExpiredTrash(){
+    if (BMPeran.isKar()) return 0;
     const before = trash.length;
     trash = trash.filter(t => {
       const d = new Date(t.deleted_at).getTime();
@@ -1210,6 +1212,7 @@
 
     if (result.error) {
       if (/BM_GUARD/.test(result.error.message || '')) return bmGuardBlocked();
+      if (BMPeran.pesan(result.error)) { showSaveStatus('Ditolak: ' + BMPeran.pesan(result.error), true, true); if (!silent) alert('Tidak bisa disimpan: ' + BMPeran.pesan(result.error)); return false; }
       console.error('[autosave] gagal:', result.error.message);
       if (!silent) alert('Gagal menyimpan ke database: ' + result.error.message);
       showSaveStatus('Gagal tersimpan', true);
@@ -1218,6 +1221,7 @@
 
     currentNoteId = result.data.id;
     lastKnownUpdatedAt = result.data.updated_at;
+    if (BMPeran.serap(records, result.data.content, snapMine)) { try { renderHome(); } catch (e) {} }
     baseSnap = snapMine;
     window.parent.postMessage({ type: 'note-autosaved', noteId: currentNoteId, folder: targetFolderId }, '*');
     return true;
@@ -1267,6 +1271,7 @@
       }
       const isConflict = upd.error.code === 'PGRST116' || /0 rows|no rows/i.test(upd.error.message || '');
       if (/BM_GUARD/.test(upd.error.message || '')) return bmGuardBlocked();
+      if (BMPeran.pesan(upd.error)) { showSaveStatus('Ditolak: ' + BMPeran.pesan(upd.error), true, true); return false; }
       if (!isConflict) { console.error('[merge] gagal:', upd.error.message); showSaveStatus('Gagal tersimpan', true); return false; }
       await new Promise(r => setTimeout(r, 120 * (attempt + 1) + Math.random() * 180));
     }
@@ -1662,7 +1667,9 @@
   document.getElementById('btnConfirmBatal').addEventListener('click', () => closeOverlay('overlayConfirm'));
   document.getElementById('btnConfirmSimpan').addEventListener('click', () => {
     if (!pendingNewRecord) return;
-    records.push({ id: uid(), ...pendingNewRecord, created_at: new Date().toISOString() });
+    const recBaru = { id: uid(), ...pendingNewRecord, created_at: new Date().toISOString() };
+    BMPeran.tandaiBaru(recBaru.id);
+    records.push(recBaru);
     pendingNewRecord = null;
     closeOverlay('overlayConfirm');
     scheduleAutosave();
@@ -1708,7 +1715,15 @@
     setDetailSisa(toNum(r.total), toNum(r.dibayar));
 
     exitEditMode();
+    document.getElementById('btnDetailEdit').textContent = BMPeran.milik(r) ? 'Edit' : 'Catat Pembayaran';
     goView('detail');
+  }
+
+  function kunciBayar(r){
+    const kunci = !BMPeran.milik(r);
+    ['detNamaEdit', 'detTotalEdit'].forEach(i => { document.getElementById(i).readOnly = kunci; });
+    document.querySelectorAll('#detJenisSeg button').forEach(b => { b.disabled = kunci; });
+    document.getElementById('detNamaSuggestList').classList.toggle('bm-adm', kunci);
   }
 
   function exitEditMode(){
@@ -1730,6 +1745,7 @@
   document.getElementById('btnDetailEdit').addEventListener('click', () => {
     const r = records.find(x => x.id === editingRecordId);
     if (!r) return;
+    kunciBayar(r);
     VIEW_IDS.forEach(id => { document.getElementById(id).style.display = 'none'; });
     EDIT_IDS.forEach(id => { document.getElementById(id).style.display = 'block'; });
     EDIT_WRAP_IDS.forEach(id => { document.getElementById(id).style.display = 'flex'; });
@@ -2162,7 +2178,11 @@
   window.addEventListener('load', updateNavNotch);
   updateNavNotch();
 
-  loadExistingNote().finally(() => document.documentElement.classList.remove('is-loading'));
+  loadExistingNote().finally(() => {
+    document.documentElement.classList.remove('is-loading');
+    const rec = urlParams.get('rec');
+    if (rec && records.some(x => x.id === rec)) openDetail(rec);
+  });
 </script>
 <script>
   if ('serviceWorker' in navigator) {

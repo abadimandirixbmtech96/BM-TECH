@@ -1236,6 +1236,7 @@ body::after{
   crossorigin="anonymous"
   referrerpolicy="no-referrer"
 ></script>
+<script src="/bm-peran.js"></script>
 <script src="/bm-app.js"></script>
 
 <script>
@@ -1812,7 +1813,7 @@ function finishAttempt(failed){
 function goToDashboard(){
 
   /* replace: halaman login tidak tersisa di riwayat tombol Back */
-  window.location.replace(DASHBOARD_URL);
+  window.location.replace(BMPeran.isKar() ? "dashboard-admin.html" : DASHBOARD_URL);
 
 }
 
@@ -1929,7 +1930,7 @@ async function login(){
     setStep("Checking permissions");
 
     var adminResult = await withTimeout(
-      supabaseClient.rpc("is_admin"),
+      BMPeran.cek(supabaseClient),
       REQUEST_TIMEOUT_MS
     );
 
@@ -2029,7 +2030,7 @@ form.addEventListener("submit", function(event){
       return;
     }
 
-    var adminResult = await supabaseClient.rpc("is_admin");
+    var adminResult = await BMPeran.cek(supabaseClient);
 
     if(adminResult.error){
       return;   /* gagal cek (mis. offline): biarkan sesi, tampilkan form login */

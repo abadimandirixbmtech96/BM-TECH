@@ -2899,6 +2899,8 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="/bm-app.js"></script>
+<script src="/bm-peran.js"></script>
+<script src="/bm-hutang.js"></script>
 <script src="/bm-dialog.js"></script>
 <script src="/bm-session.js"></script>
 <script src="/bm-jarvis.js" defer></script>
@@ -2985,7 +2987,7 @@
       error = new Error('timeout');
     } else {
       try {
-        const r = await withTimeout(supabaseClient.rpc('is_admin'), 8000);
+        const r = await withTimeout(BMPeran.cek(supabaseClient), 8000);
         isAdmin = r.data; error = r.error;
       } catch (e) { error = e; }
     }
@@ -3008,7 +3010,7 @@
 
     try { localStorage.setItem(OK_KEY, session.user.id); } catch (e) {}
 
-    try { if (window.BMSession) BMSession.afterAdminReady(supabaseClient, session, { popup: true, perms: true }); } catch (e) {}
+    try { if (window.BMSession && !BMPeran.isKar()) BMSession.afterAdminReady(supabaseClient, session, { popup: true, perms: true }); } catch (e) {}
 
     revealApp();
     await ready;
@@ -4467,7 +4469,7 @@
             barangKeluar: r.barangKeluar || '',
             stokBarang: r.stokBarang || '',
             keterangan: r.keterangan || '',
-            harga: formatHargaCell(r.harga),
+            harga: BMHutang.sel(r, formatHargaCell(r.harga)),
             metode: r.metode === 'cash' ? '💵 Cash' : r.metode === 'transfer' ? '🏦 Transfer'
               : r.metode === 'campur' ? ((r.bayarCash || r.bayarTransfer)
                   ? `💵 Cash ${Math.round(r.bayarCash || 0).toLocaleString('id-ID')} + 🏦 Transfer ${Math.round(r.bayarTransfer || 0).toLocaleString('id-ID')}`
@@ -4683,7 +4685,7 @@
             seller: r.seller || '',
             item: r.item || '',
             keterangan: r.keterangan || '',
-            harga: formatHargaCell(r.harga),
+            harga: BMHutang.sel(r, formatHargaCell(r.harga)),
             metode: r.metode === 'cash' ? 'Cash' : r.metode === 'transfer' ? 'Transfer'
               : r.metode === 'campur' ? ((r.bayarCash || r.bayarTransfer)
                   ? `Cash ${Math.round(r.bayarCash || 0).toLocaleString('id-ID')} + Transfer ${Math.round(r.bayarTransfer || 0).toLocaleString('id-ID')}`
@@ -5009,7 +5011,7 @@
         customer: String(r.customer || '').trim(),
         barang: String(r.barang || '').trim(),
         pj: String(r.pj || '').trim(),
-        harga: formatHargaCell(r.harga)
+        harga: BMHutang.sel(r, formatHargaCell(r.harga))
       };
       const a = AdminTrack.analyze(r, idx);
       if (a.ditinggal) tasks.push({ ...base, type: 'ditinggal', allLeft: a.ditinggal.allLeft, what: a.ditinggal.names.join(', '), paid: a.ditinggal.paid, paidNames: a.ditinggal.paidNames });
@@ -5358,6 +5360,7 @@
   const selectionBottomBarEl = document.getElementById('selectionBottomBar');
 
   function enterSelectionMode(firstNoteId) {
+    if (BMPeran.isKar()) return;
     noteSelectionMode = true;
     selectedNoteIds = new Set([firstNoteId]);
     updateSelectionUI();
@@ -6565,6 +6568,7 @@
   window.addEventListener('message', (e) => {
     if (e.source !== editorFrame.contentWindow || e.origin !== window.location.origin) return;
     if (e.data && e.data.type === 'flush-done' && editorFlushWaiter) editorFlushWaiter();
+    if (e.data && e.data.type === 'bm-open-hutang' && typeof e.data.rec === 'string') bukaHutang(e.data.rec);
     if (e.data === 'close-editor') {
       if (history.state && history.state.editorModal) history.back();
       else closeEditorModal();
@@ -6573,6 +6577,18 @@
       if (e.data && e.data.noteId) saveOpenEditorState(e.data.noteId, e.data.folder);
     }
   });
+
+  async function bukaHutang(rec) {
+    const folder = (categoriesData || []).find(c => isHutangFolderId(c.id));
+    if (!folder) return;
+    const { data } = await supabaseClient.from('notes').select('id,content').eq('folder_id', folder.id).order('created_at', { ascending: false });
+    const note = (data || []).find(n => n.content && Array.isArray(n.content.records) && n.content.records.some(r => r && r.id === rec));
+    if (!note) { alert('Catatan hutangnya belum ada. Tunggu sebentar lalu coba lagi.'); return; }
+    const params = new URLSearchParams({ id: note.id, folder: folder.id, rec: rec, _t: Date.now() });
+    saveOpenEditorState(note.id, folder.id);
+    loadEditorFrame(HUTANG_EDITOR_FILE + '?' + params.toString());
+    if (!editorModal.classList.contains('open')) { editorModal.classList.add('open'); pushEditorState(); }
+  }
 
   const noteDetailOverlay = document.getElementById('noteDetailOverlay');
   let currentDetailNote = null;
@@ -8207,6 +8223,11 @@
   })();
 
   document.getElementById('btnProfile').addEventListener('click', () => {
+    if (BMPeran.isKar()) {
+      document.getElementById('drawer').classList.remove('open'); document.getElementById('drawerOverlay').classList.remove('open');
+      BMPeran.menu(supabaseClient, () => openPageModal('panduan.html'));
+      return;
+    }
     if (window.parent !== window) {
       try {
         document.getElementById('drawer').classList.remove('open'); document.getElementById('drawerOverlay').classList.remove('open');

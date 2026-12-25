@@ -529,6 +529,7 @@
     <div id="roleDelWrap"></div>
     <button class="btn ghost" id="btnAddRole" style="display:none"></button>
     <button class="btn ghost" id="btnReset">Kembalikan ke bawaan</button>
+    <div id="karCard"></div>
     <div id="admCard"></div>
     <div id="permHistWrap" hidden><div class="sec">Riwayat perubahan izin</div><div class="card" id="permHist" style="padding:4px 18px"></div></div>
   </section>
@@ -697,6 +698,19 @@
   <button class="btn ghost" id="admCancel" style="margin-top:10px">Batal</button>
 </div></div>
 
+<div class="ov sheet" id="ovKar"><div class="sh">
+  <h3 id="karTitle">Tambah akun karyawan</h3>
+  <p id="karSub"></p>
+  <div class="field" id="karNamaWrap"><label>Nama (tampil sebagai P. Jawab)</label><input id="karNama" maxlength="24" autocomplete="off"></div>
+  <div class="field" id="karMailWrap"><label>Email karyawan</label><input id="karMail" type="email" autocomplete="off" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="nama@gmail.com"></div>
+  <div class="field"><label id="karPwLabel">Password sementara</label><div class="mailin"><input id="karPw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Minimal 8 karakter"></div></div>
+  <button class="btn" id="karSave">Buat akun</button>
+  <button class="btn ghost" id="karCopy" style="margin-top:10px;display:none">Salin email dan password</button>
+  <button class="btn ghost" id="karOff" style="margin-top:10px">Nonaktifkan akun</button>
+  <button class="btn danger" id="karDel" style="margin-top:10px">Hapus akun permanen</button>
+  <button class="btn ghost" id="karCancel" style="margin-top:10px">Batal</button>
+</div></div>
+
 <div class="lb" id="lb" aria-hidden="true">
   <div class="lb-bg"></div>
   <button class="lb-x" id="lbX" type="button" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -713,6 +727,7 @@
 <div class="ov" id="ov"><div class="dlg"><h3 id="dTitle"></h3><p id="dText"></p><div class="row-b"><button class="btn ghost" id="dNo">Batal</button><button class="btn" id="dYes">OK</button></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/bm-peran.js"></script>
 <script src="/bm-app.js"></script>
 <script src="/bm-swipe-back.js"></script>
 <script src="/bm-exit-guard.js"></script>
@@ -1070,7 +1085,7 @@ function bmMain(REAL){
       var self = acct(S.me);
       if (self && !self.active) { bootShow('Akun Anda dinonaktifkan. Hubungi Owner.', true); return; }
       loaded = true; $('boot').hidden = true; renderAll(); renderHist();
-      saveSnap();
+      saveSnap(); loadKar();
     }).catch(function(e){
       var m = (e && e.message) || String(e);
       if (!loaded) bootShow('Tidak bisa memuat data profil: ' + T(m) + '. Pastikan Anda login sebagai admin dan terhubung ke internet.', true);
@@ -1195,8 +1210,118 @@ function bmMain(REAL){
       return '<div class="log"><div class="dot ' + l.k + '">' + ICO[l.k] + '</div><div><p>' + esc(l.t) + '</p><small>' + uu(nameOfId(l.a)) + (l.a === S.me ? ' (Anda)' : '') + ' · ' + esc(l.m) + '</small></div></div>';
     }).join('') : '<div class="empty">Belum ada aktivitas.</div>';
   }
+  var KAR = null, karErr = '', karEdit = null, karBaru = null, karSibuk = false;
+  function loadKar(){
+    if (getRole() !== 'owner') return Promise.resolve();
+    return Promise.resolve(REAL.c.from('karyawan_akun').select('user_id,email,nama,aktif,wajib_ganti,dibuat_at').order('nama', { ascending: true })).then(function(r){
+      if (r.error) throw r.error;
+      KAR = r.data || []; karErr = '';
+    }).catch(function(e){ karErr = String(e && e.message || e); }).then(renderKar);
+  }
+  function renderKar(){
+    var box = $('karCard');
+    if (getRole() !== 'owner') { box.innerHTML = ''; return; }
+    var isi;
+    if (!KAR) isi = '<div class="perm"><p>' + (karErr ? 'Gagal memuat akun karyawan<small>' + esc(karErr) + '</small>' : 'Memuat…') + '</p></div>';
+    else if (!KAR.length) isi = '<div class="perm"><p>Belum ada akun karyawan<small>Tiap karyawan memakai emailnya sendiri, supaya tercatat siapa yang mengisi data.</small></p></div>';
+    else isi = KAR.map(function(k){
+      return '<button class="team' + (k.aktif ? '' : ' off') + '" data-kar="' + esc(k.user_id) + '" style="width:100%;text-align:left"><span class="mini">' + esc(k.nama.slice(0, 2).toUpperCase()) + '</span><div style="min-width:0"><p data-no-i18n>' + esc(k.nama) + '</p><small style="word-break:break-all" data-no-i18n>' + esc(k.email) + '</small></div><span class="tag ' + (k.aktif ? 'y' : 'n') + '" style="margin-left:auto;white-space:nowrap">' + (!k.aktif ? 'Nonaktif' : k.wajib_ganti ? 'Baru' : 'Aktif') + '</span></button>';
+    }).join('');
+    box.innerHTML = '<div class="sec">Akun karyawan</div><div class="card" style="padding:6px 18px">' + isi + '</div><button class="btn" id="karAdd">Tambah akun karyawan</button>' +
+      '<p class="hint" style="margin-top:12px">Karyawan bisa melihat dan menambah data Buku Besar, Hutang Piutang, dan Pengeluaran. Tidak bisa menghapus, dan hanya bisa mengubah catatannya sendiri di hari yang sama.</p>';
+  }
+  function karById(id){ return (KAR || []).filter(function(k){ return k.user_id === id; })[0] || null; }
+  function karFn(body){
+    return REAL.c.functions.invoke('karyawan-manage', { body: body }).then(function(r){
+      if (r.error) {
+        var ctx = r.error.context, p = ctx && typeof ctx.json === 'function' ? ctx.json().then(function(j){ return j && j.error; }, function(){ return null; }) : Promise.resolve(null);
+        return p.then(function(m){ throw new Error(m || (/failed to (send|fetch)/i.test(r.error.message || '') ? 'tidak ada koneksi' : (r.error.message || 'gagal'))); });
+      }
+      if (r.data && r.data.error) throw new Error(r.data.error);
+    });
+  }
+  function karJalan(body, pesan, sesudah){
+    if (karSibuk) return;
+    karSibuk = true;
+    ['karSave', 'karOff', 'karDel'].forEach(function(i){ $(i).disabled = true; });
+    toast('Memproses…');
+    withTimeout(karFn(body), 30000).then(function(){
+      toast(pesan);
+      if (sesudah) sesudah(); else tutupKar();
+    }).catch(function(e){ toast('Gagal: ' + T(String(e && e.message || e))); }).then(function(){
+      karSibuk = false;
+      ['karSave', 'karOff', 'karDel'].forEach(function(i){ $(i).disabled = false; });
+      return loadKar();
+    });
+  }
+  function tutupKar(){ $('karPw').value = ''; karBaru = null; $('ovKar').classList.remove('on'); }
+  function openKar(id){
+    if (getRole() !== 'owner' || karSibuk) return;
+    var k = id ? karById(id) : null;
+    if (id && !k) return;
+    karEdit = id || null; karBaru = null;
+    $('karTitle').textContent = k ? k.nama : 'Tambah akun karyawan';
+    $('karSub').textContent = k ? k.email : 'Pakai email milik karyawan itu sendiri. Password sementara wajib diganti saat ia pertama kali masuk.';
+    $('karNamaWrap').style.display = k ? 'none' : '';
+    $('karMailWrap').style.display = k ? 'none' : '';
+    $('karNama').value = ''; $('karMail').value = ''; $('karPw').value = '';
+    $('karPwLabel').textContent = k ? 'Atur ulang password (isi bila lupa)' : 'Password sementara';
+    $('karSave').textContent = k ? 'Simpan password baru' : 'Buat akun';
+    $('karSave').style.display = ''; $('karCopy').style.display = 'none'; $('karCancel').textContent = 'Batal';
+    $('karOff').style.display = k ? '' : 'none';
+    $('karDel').style.display = k ? '' : 'none';
+    $('karOff').textContent = k && !k.aktif ? 'Aktifkan kembali akun' : 'Nonaktifkan akun';
+    $('ovKar').classList.add('on');
+  }
+  function karSelesai(judul, email, pw){
+    karBaru = 'Login BM-TECH\nEmail: ' + email + '\nPassword sementara: ' + pw;
+    $('karTitle').textContent = judul;
+    $('karSub').textContent = 'Berikan email dan password ini ke karyawan. Ia diminta membuat password sendiri saat masuk.';
+    $('karNamaWrap').style.display = 'none'; $('karMailWrap').style.display = 'none';
+    $('karPwLabel').textContent = 'Password sementara';
+    $('karSave').style.display = 'none'; $('karCopy').style.display = ''; $('karCancel').textContent = 'Selesai';
+    $('karOff').style.display = 'none'; $('karDel').style.display = 'none';
+  }
+  $('karCard').addEventListener('click', function(e){
+    if (e.target.closest('#karAdd')) return openKar(null);
+    var r = e.target.closest('[data-kar]'); if (r) openKar(r.getAttribute('data-kar'));
+  });
+  $('karCancel').addEventListener('click', tutupKar);
+  $('ovKar').addEventListener('click', function(e){ if (e.target === $('ovKar') && !karBaru) tutupKar(); });
+  $('karCopy').addEventListener('click', function(){
+    if (!karBaru) return;
+    try { navigator.clipboard.writeText(karBaru).then(function(){ toast('Disalin'); }, function(){ toast('Gagal menyalin'); }); } catch (e) { toast('Gagal menyalin'); }
+  });
+  $('karSave').addEventListener('click', function(){
+    if (getRole() !== 'owner') return;
+    var pw = $('karPw').value.trim();
+    if (karEdit) {
+      var k = karById(karEdit); if (!k) return;
+      if (pw.length < 8) return toast('Password minimal 8 karakter');
+      return karJalan({ action: 'set_password', id: karEdit, password: pw }, 'Password diatur ulang', function(){ karSelesai('Password ' + k.nama + ' diganti', k.email, pw); });
+    }
+    var nama = $('karNama').value.replace(/\s+/g, ' ').trim(), email = $('karMail').value.trim().toLowerCase();
+    if (nama.length < 2) return toast('Nama minimal 2 huruf');
+    if (/[,&\/]/.test(nama) || /(^| )x( |$)/i.test(nama)) return toast('Nama tanpa koma, &, garis miring, atau huruf x sendirian');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('Email tidak valid');
+    if (pw.length < 8) return toast('Password sementara minimal 8 karakter');
+    karJalan({ action: 'create', nama: nama, email: email, password: pw }, 'Akun karyawan dibuat', function(){ karSelesai('Akun ' + nama + ' siap', email, pw); });
+  });
+  $('karOff').addEventListener('click', function(){
+    var k = karById(karEdit); if (!k || getRole() !== 'owner') return;
+    var on = !k.aktif;
+    var run = function(){ karJalan({ action: 'set_active', id: k.user_id, aktif: on }, on ? 'Akun aktif kembali' : 'Akun dinonaktifkan'); };
+    if (on) return run();
+    confirmBox('Nonaktifkan akun?', k.nama + ' tidak bisa masuk atau mengisi data sampai diaktifkan kembali. Data yang sudah dicatat tetap ada.', run);
+  });
+  $('karDel').addEventListener('click', function(){
+    var k = karById(karEdit); if (!k || getRole() !== 'owner') return;
+    confirmBox('Hapus akun permanen?', k.nama + ' (' + k.email + ') tidak bisa masuk lagi. Data yang sudah dicatat tetap ada.', function(){ karJalan({ action: 'delete', id: k.user_id }, 'Akun dihapus'); });
+  });
+
   function renderAkses(){
     var a = me(), r = getRole(), isOwner = r === 'owner';
+    renderKar();
     $('aksesHint').textContent = isOwner
       ? 'Semua Owner dan Admin bisa melihat semua data. Izin di bawah hanya membatasi siapa yang boleh mengubah, menghapus, dan mengelola. Dev adalah role sendiri: boleh semua kecuali Kelola Admin, ditambah Alat Developer. Hak Owner selalu penuh. Perubahan langsung berlaku.'
       : 'Anda bisa melihat semua data. Ini yang boleh Anda lakukan sebagai ' + (a ? roleLabel(a) : 'Admin') + '. Hanya Owner yang bisa mengubahnya.';
@@ -1962,6 +2087,7 @@ function bmMain(REAL){
     bmLayer.watch($('ov'), 'on');
     bmLayer.watch($('ovPrev'), 'on');
     bmLayer.watch($('ovAdm'), 'on', function(){ $('admPw').value = ''; $('ovAdm').classList.remove('on'); });
+    bmLayer.watch($('ovKar'), 'on', function(){ $('karPw').value = ''; $('ovKar').classList.remove('on'); });
     bmLayer.watch($('ovProf'), 'on');
   }
 

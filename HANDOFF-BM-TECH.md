@@ -472,3 +472,10 @@ Satu software, beberapa aplikasi, satu database Supabase (project id `zgzmbneqqz
 - Fitur halaman: cari dengan X, chip bab, buka/tutup bab, perbesar gambar (lightbox terdaftar di bmLayer), tema dan aksen ikut bm-theme, tombol kembali ke My Profile, disembunyikan bila dibuka di iframe editor. Bisa dibuka langsung ke bab lewat #id (mulai, profil, akses, akun, dashboard, editor, kasbon, hutang, operasional, karyawan, analisa, masalah).
 - my-profile-bm.html: pintasan baru "Panduan" (a: 'guide') membuka panduan.html.
 - Sumber pembuatan (skrip screenshot dan video Playwright) tidak ikut repo; bila UI berubah, panduan perlu dibuat ulang.
+
+## §50 Karyawan input sendiri dan catat hutang dari Buku Besar (sw v98)
+- DB: tabel karyawan_akun, is_karyawan/bm_peran/kar_info, trigger b_notes_karyawan, c_notes_hutang, z_notes_hutang_sync. Migrasi sudah diterapkan.
+- Edge function karyawan-manage (create, set_active, set_password, delete), khusus Owner.
+- File baru: bm-peran.js (peran, menu karyawan, halaman yang diizinkan), bm-hutang.js (catat hutang di editor Buku Besar).
+- Menu akun karyawan: my-profile-bm.html tab Akses. Panduan belum diperbarui (ditunda pemilik).
+- Fungsi lama create-karyawan, delete-karyawan, create-customer, delete-customer tidak dipakai lagi; hapus lewat dashboard Supabase.
