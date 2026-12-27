@@ -498,3 +498,6 @@ Satu software, beberapa aplikasi, satu database Supabase (project id `zgzmbneqqz
 - My Profile: tombol Salin link login.
 - Panduan: `panduan.html` (pilihan peran), `panduan-owner/admin/karyawan/pasang.html`. Gambar pasang PWA adalah ilustrasi.
 - `sw.js` v101.
+
+## 54. Gestur kembali di panduan.html (2026-12-27)
+- `panduan.html` memuat `bm-swipe-back.js`. `sw.js` v102.
