@@ -692,6 +692,7 @@
   <div class="field" id="admPwWrap"><label>Password sementara</label><input id="admPw" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter"></div>
   <div class="field" id="admRoleWrap"><label>Role (izin)</label><div class="seg" id="admRole" style="margin-bottom:0;overflow-x:auto"></div></div>
   <button class="btn" id="admSave">Simpan</button>
+  <button class="btn ghost" id="admLink" style="margin-top:10px">Salin link login</button>
   <button class="btn ghost" id="admOwner" style="margin-top:10px">Jadikan Owner</button>
   <button class="btn danger" id="admOff" style="margin-top:10px">Nonaktifkan akun</button>
   <button class="btn danger" id="admDel" style="margin-top:10px">Hapus akun permanen</button>
@@ -706,7 +707,8 @@
   <div class="field"><label id="karPwLabel">Password sementara</label><div class="mailin"><input id="karPw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Minimal 8 karakter"></div></div>
   <button class="btn" id="karSave">Buat akun</button>
   <button class="btn ghost" id="karNm" style="margin-top:10px">Ganti nama P. Jawab</button>
-  <button class="btn ghost" id="karCopy" style="margin-top:10px;display:none">Salin email dan password</button>
+  <button class="btn ghost" id="karCopy" style="margin-top:10px;display:none">Salin link, email, dan password</button>
+  <button class="btn ghost" id="karLink" style="margin-top:10px">Salin link login</button>
   <button class="btn ghost" id="karOff" style="margin-top:10px">Nonaktifkan akun</button>
   <button class="btn danger" id="karDel" style="margin-top:10px">Hapus akun permanen</button>
   <button class="btn ghost" id="karCancel" style="margin-top:10px">Batal</button>
@@ -1334,7 +1336,7 @@ function bmMain(REAL){
     $('ovKar').classList.add('on');
   }
   function karSelesai(judul, email, pw){
-    karBaru = 'Login BM-TECH\nEmail: ' + email + '\nPassword sementara: ' + pw;
+    karBaru = 'Login BM-TECH\nLink: ' + linkLogin() + '\nEmail: ' + email + '\nPassword sementara: ' + pw;
     $('karTitle').textContent = judul;
     $('karSub').textContent = 'Berikan email dan password ini ke karyawan. Ia diminta membuat password sendiri saat masuk.';
     $('karNamaWrap').style.display = 'none'; $('karMailWrap').style.display = 'none';
@@ -1348,6 +1350,12 @@ function bmMain(REAL){
   });
   $('karCancel').addEventListener('click', tutupKar);
   $('ovKar').addEventListener('click', function(e){ if (e.target === $('ovKar') && !karBaru) tutupKar(); });
+  function linkLogin(){ return location.origin + '/admin-login.html'; }
+  function salinLink(){
+    try { navigator.clipboard.writeText(linkLogin()).then(function(){ toast('Link login disalin'); }, function(){ toast('Gagal menyalin'); }); } catch (e) { toast('Gagal menyalin'); }
+  }
+  $('karLink').addEventListener('click', salinLink);
+  $('admLink').addEventListener('click', salinLink);
   $('karCopy').addEventListener('click', function(){
     if (!karBaru) return;
     try { navigator.clipboard.writeText(karBaru).then(function(){ toast('Disalin'); }, function(){ toast('Gagal menyalin'); }); } catch (e) { toast('Gagal menyalin'); }

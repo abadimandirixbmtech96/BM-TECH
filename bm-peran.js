@@ -4,7 +4,7 @@
 
   var KEY = 'bm-peran';
   var BOLEH = ['', 'index.html', 'admin-login.html', 'dashboard-admin.html', 'editor-data-administrator.html',
-    'editor-data-hutang-piutang.html', 'editor-data-operasional.html', 'panduan.html'];
+    'editor-data-hutang-piutang.html', 'editor-data-operasional.html', 'panduan.html', 'panduan-karyawan.html', 'panduan-pasang.html'];
   var baru = {};
 
   function baca(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
@@ -35,6 +35,9 @@
       'html.bm-kar #selectionHeader,html.bm-kar #selectionBottomBar,html.bm-kar #btnNoteDetailShare,' +
       'html.bm-kar #btnDetailDelete,html.bm-kar #btnOpenTrash,html.bm-kar #btnDedupe,html.bm-kar #btnEmptyTrash,' +
       'html.bm-kar #optCustomTime,html.bm-kar .bm-adm,html.bm-kar.bm-baca #btnDetailEdit{display:none!important}' +
+      '.bmp-tambah{display:block;margin-top:8px;border:1.5px dashed #F5A524;background:transparent;color:inherit;font:inherit;font-size:13.5px;font-weight:700;border-radius:12px;padding:9px 14px}' +
+      '.suggest-wrap:has(#detPJedit[style*="none"])+.bmp-tambah{display:none}' +
+      'html.bm-kar #inputPJ~.clr-btn,html.bm-kar #detPJedit~.clr-btn{display:none!important}' +
       '.bmp-wrap{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;font-family:inherit}' +
       '.bmp-card{width:100%;max-width:420px;background:#fffdf7;color:#1c1a15;border-radius:22px 22px 0 0;padding:22px 18px calc(env(safe-area-inset-bottom,0px) + 18px);box-sizing:border-box}' +
       '.bmp-card h3{margin:0 0 4px;font-size:18px}.bmp-card p{margin:0 0 14px;font-size:13px;opacity:.7;line-height:1.5}' +
@@ -247,6 +250,53 @@
     nm.onkeydown = function (e) { if (e.key === 'Enter') cari(); };
   }
 
+  function pecah(v) { return String(v || '').split(/\s+x\s+|\s*[,&\/+]\s*|\s+dan\s+/i).map(function (s) { return s.trim(); }).filter(Boolean); }
+  function kecil(s) { return String(s).trim().toLowerCase(); }
+  function adaNama(v) { return pecah(v).map(kecil).indexOf(kecil(nama())) >= 0; }
+
+  async function pilihRekan(client, input) {
+    if (d.querySelector('.bmp-rekan')) return;
+    var el = bingkai('<h3>Teman kerja</h3><p>Pilih rekan yang ikut mengerjakan. Data ini juga tampil di akunnya.</p>' +
+      '<div data-h></div><p class="galat">Memuat…</p><button class="utama" data-ok>Pakai</button><button data-x>Batal</button>');
+    el.classList.add('bmp-rekan');
+    el.querySelector('.bmp-card').style.cssText = 'max-height:85vh;overflow:auto';
+    var hasil = el.querySelector('[data-h]'), galat = el.querySelector('.galat'), ok = el.querySelector('[data-ok]');
+    el.querySelector('[data-x]').onclick = function () { el.remove(); };
+    ok.disabled = true;
+    var r = await client.rpc('kar_rekan');
+    if (r.error) { galat.textContent = pesan(r.error) || 'Gagal memuat. Periksa internet.'; return; }
+    var daftar = r.data || [], pilih = pecah(input.value).map(kecil).filter(function (n) { return n !== kecil(nama()); });
+    galat.textContent = daftar.length ? '' : 'Belum ada nama rekan.';
+    daftar.forEach(function (n) {
+      var b = d.createElement('button');
+      b.type = 'button';
+      function cat() { var on = pilih.indexOf(kecil(n)) >= 0; b.className = on ? 'utama' : ''; b.textContent = (on ? '✓ ' : '') + n; }
+      b.onclick = function () { var i = pilih.indexOf(kecil(n)); if (i < 0) pilih.push(kecil(n)); else pilih.splice(i, 1); cat(); };
+      cat(); hasil.appendChild(b);
+    });
+    ok.disabled = false;
+    ok.onclick = function () {
+      var dipilih = daftar.filter(function (n) { return pilih.indexOf(kecil(n)) >= 0; });
+      input.value = [nama()].concat(dipilih).join(' x ');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('blur'));
+      el.remove();
+    };
+  }
+
+  function tombolRekan(client, input) {
+    if (!input || input.__bmRekan) return;
+    var wadah = input.closest('.suggest-wrap');
+    if (!wadah) return;
+    input.__bmRekan = true;
+    var b = d.createElement('button');
+    b.type = 'button';
+    b.className = 'bmp-tambah';
+    b.textContent = '+ Teman kerja';
+    b.onclick = function () { pilihRekan(client, input); };
+    wadah.parentNode.insertBefore(b, wadah.nextSibling);
+  }
+
   var KOLOM = ['by', 'by_at', 'byNama', 'bayar_log', 'hutang', 'bb', 'awal'];
   function serap(daftar, isi, potret) {
     if (!isi || !Array.isArray(isi.records)) return false;
@@ -277,6 +327,7 @@
   w.BMPeran = {
     cek: cek, isKar: isKar, nama: nama, milik: milik, menu: menu, ganti: ganti, keluar: keluar,
     serap: serap, pesan: pesan, hariWib: hariWib, bungkus: bungkus, akhiran: akhiran, terimaBayar: terimaBayar,
+    adaNama: adaNama, tombolRekan: tombolRekan,
     tandaiBaru: function (id) { baru[id] = true; }
   };
   terapkan();

@@ -490,3 +490,11 @@ Satu software, beberapa aplikasi, satu database Supabase (project id `zgzmbneqqz
 ## §52 Pilih P. Jawab untuk akun karyawan (sw v100)
 - Tambah akun membuka daftar nama P. Jawab lama (rpc owner_daftar_pj, huruf besar/kecil digabung) atau nama baru.
 - Akun yang sudah ada bisa diganti namanya (rpc owner_ganti_nama_karyawan). Khusus Owner.
+
+## 53. Teman kerja, rekap karyawan, salin link, panduan per peran (2026-12-26)
+- Migrasi produksi `pj_gabungan_teman_kerja`: `kar_rekan`, `kar_daftar_nama`, `kar_pj_sah`, `kar_pj_token`, pembaruan `trg_notes_karyawan` dan `kar_tampil`.
+- PJ karyawan wajib memuat nama sendiri; rekan dipilih dari daftar. Rekan hanya melihat dan boleh mencatat pembayaran hutang.
+- Karyawan melihat folder rekap miliknya sendiri.
+- My Profile: tombol Salin link login.
+- Panduan: `panduan.html` (pilihan peran), `panduan-owner/admin/karyawan/pasang.html`. Gambar pasang PWA adalah ilustrasi.
+- `sw.js` v101.

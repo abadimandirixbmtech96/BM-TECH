@@ -3131,7 +3131,7 @@
     const v = getRowValueByLabel(columns, row, f.field);
     if (isEmptyValue(v)) return false;
     if (f.field === 'PJ') {
-      return String(v).split(/[^A-Za-z0-9]+/).some(tok => tok && normalizeKey(tok) === f.key);
+      return String(v).split(/[^A-Za-z0-9]+/).concat(String(v).split(/\s+x\s+|\s*[,&\/+]\s*|\s+dan\s+/i)).some(tok => tok && normalizeKey(tok) === f.key);
     }
     return normalizeKey(v) === f.key;
   }
@@ -3155,6 +3155,7 @@
     return set.size;
   }
   function rebuildPjFolders() {
+    if (BMPeran.isKar() && BMPeran.nama()) PJ_NAMES.splice(0, PJ_NAMES.length, BMPeran.nama());
     pjFolders = PJ_NAMES.map(name => ({
       id: PJ_PREFIX + name,
       name,
@@ -3583,7 +3584,7 @@
       </div>
       ${customerFolders.map(pjItemHtml).join('')}
     ` : '';
-    const pjSectionHtml = pjFolders.length && !BMPeran.isKar() ? `
+    const pjSectionHtml = pjFolders.length ? `
       <div class="folder-section-divider">
         <span>Akun Karyawan</span>
       </div>

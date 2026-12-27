@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bmtech-shell-v100';
+const CACHE_NAME = 'bmtech-shell-v101';
 const DATA_CACHE = 'bmtech-data-v1';
 const DATA_ORIGIN = 'https://bm-data.invalid';
 const NET_WAIT_MS = 2500;
@@ -11,7 +11,7 @@ const PAGES = [
   '/jarvis-ai.html', '/analisa.html', '/daftar-nomor-hp.html', '/system-management.html',
   '/editor-data-administrator.html', '/editor-data-warung.html', '/editor-data-hutang-piutang.html',
   '/editor-data-kasbon.html', '/editor-data-operasional.html', '/editor-folder.html', '/folder-baru.html',
-  '/calculator.html', '/salary-recap.html', '/panduan.html', '/buku-warung.html', '/galeri-bm.html'
+  '/calculator.html', '/salary-recap.html', '/panduan.html', '/panduan-owner.html', '/panduan-admin.html', '/panduan-karyawan.html', '/panduan-pasang.html', '/buku-warung.html', '/galeri-bm.html'
 ];
 const ASSETS = [
   '/bm-app.js', '/bm-peran.js', '/bm-hutang.js', '/bm-theme.js', '/bm-lang.js', '/bm-swipe-back.js', '/bm-exit-guard.js', '/bm-pasang.js', '/data-karyawan-customer.html', '/bm-session.js', '/bm-merge.js', '/bm-update.js', '/bm-dialog.js', '/bm-jarvis.js',

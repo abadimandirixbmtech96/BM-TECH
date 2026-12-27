@@ -3031,7 +3031,7 @@
   function kunciPJ(){
     const kar = BMPeran.isKar();
     ['inputPJ', 'detPJedit'].forEach(i => { const el = document.getElementById(i); el.readOnly = kar; });
-    if (kar) { document.getElementById('inputPJ').value = BMPeran.nama(); document.getElementById('pjSuggestList').classList.add('bm-adm'); document.getElementById('detPJSuggestList').classList.add('bm-adm'); }
+    if (kar) { const pj = document.getElementById('inputPJ'); if (!BMPeran.adaNama(pj.value)) pj.value = BMPeran.nama(); BMPeran.tombolRekan(supabaseClient, pj); BMPeran.tombolRekan(supabaseClient, document.getElementById('detPJedit')); document.getElementById('pjSuggestList').classList.add('bm-adm'); document.getElementById('detPJSuggestList').classList.add('bm-adm'); }
   }
 
   function getPJNames(){
